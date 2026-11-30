@@ -410,6 +410,44 @@ export default function SettingsScreen() {
         >
           <Caption style={{ marginBottom: 10 }}>QUICK MODULES</Caption>
 
+          {/* Monthly Budgets Shortcut */}
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/budgets")}
+            activeOpacity={0.7}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingVertical: 12,
+              borderBottomWidth: 1,
+              borderBottomColor: "#F0EFEA",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 14,
+                  backgroundColor: "#FEF3C7",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <PieChart size={18} color="#D97706" />
+              </View>
+              <View>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: "#121214" }}>
+                  Monthly Budgets
+                </Text>
+                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
+                  Spending ceiling & category limits
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={16} color="#A1A1AA" />
+          </TouchableOpacity>
+
           {/* Debts / Loans Shortcut */}
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/debts")}
@@ -905,7 +943,7 @@ export default function SettingsScreen() {
         onRequestClose={() => setProfileModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1 }}
         >
           <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}>
@@ -1105,7 +1143,7 @@ export default function SettingsScreen() {
         }}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1 }}
         >
           <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}>
@@ -1206,7 +1244,7 @@ export default function SettingsScreen() {
         }}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1 }}
         >
           <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}>

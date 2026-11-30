@@ -26,6 +26,7 @@ import {
 } from "lucide-react-native";
 import { Caption } from "@/components/ui/typography";
 import { Input } from "@/components/ui/input";
+import { SwipeableRow } from "@/components/ui/swipeable-row";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { formatCurrencyFromPaise, rupeesToPaise } from "@/lib/utils";
 import { Debt, DebtDirection } from "@/types";
@@ -393,18 +394,41 @@ export default function DebtsScreen() {
             const pct = Math.round((debt.settled_paise / debt.amount_paise) * 100);
 
             return (
-              <View
+              <SwipeableRow
                 key={debt.id}
-                style={{
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: 20,
-                  padding: 16,
-                  marginBottom: 10,
-                  borderWidth: 1,
-                  borderColor: isSettled ? "#D1FAE5" : "#EAEAE5",
-                  opacity: isSettled ? 0.75 : 1,
+                leftAction={
+                  !isSettled
+                    ? {
+                        label: "Settle Full",
+                        color: "#10B981",
+                        textColor: "#FFFFFF",
+                        icon: <CheckCircle2 size={16} color="#FFFFFF" />,
+                        onPress: () => {
+                          setSettleAmountStr(String(outstanding / 100));
+                          setSettleAccountId(debt.account_id || (accounts[0]?.id ?? ""));
+                          setSettleModalVisible(debt.id);
+                        },
+                      }
+                    : undefined
+                }
+                rightAction={{
+                  label: "Delete",
+                  color: "#EF4444",
+                  textColor: "#FFFFFF",
+                  icon: <Trash2 size={16} color="#FFFFFF" />,
+                  onPress: () => handleDelete(debt.id, debt.person_name),
                 }}
               >
+                <View
+                  style={{
+                    backgroundColor: "#FFFFFF",
+                    borderRadius: 24,
+                    padding: 16,
+                    borderWidth: 1,
+                    borderColor: isSettled ? "#D1FAE5" : "#EAEAE5",
+                    opacity: isSettled ? 0.75 : 1,
+                  }}
+                >
                 {/* Top row */}
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -574,6 +598,7 @@ export default function DebtsScreen() {
                   </View>
                 )}
               </View>
+              </SwipeableRow>
             );
           })
         )}
@@ -587,7 +612,7 @@ export default function DebtsScreen() {
         onRequestClose={() => setAddModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}
         >
           <View
@@ -769,7 +794,7 @@ export default function DebtsScreen() {
         onRequestClose={() => setSettleModalVisible(null)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}
         >
           <View

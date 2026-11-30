@@ -373,7 +373,7 @@ export default function SubscriptionsScreen() {
 
       {/* ── Fully Customizable Add / Edit Modal ── */}
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
           <SafeAreaView style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
             {/* Modal Header */}
             <View style={styles.modalHeader}>

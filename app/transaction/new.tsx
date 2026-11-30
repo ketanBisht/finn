@@ -199,7 +199,7 @@ export default function NewTransactionScreen() {
       </View>
 
       <KeyboardAvoidingView
-        behavior={RNPlatform.OS === "ios" ? "padding" : undefined}
+        behavior={RNPlatform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
         <ScrollView
@@ -700,7 +700,7 @@ export default function NewTransactionScreen() {
         onRequestClose={() => setPlatformModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={RNPlatform.OS === "ios" ? "padding" : undefined}
+          behavior={RNPlatform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1 }}
         >
           <View className="flex-1 bg-black/50 justify-end">

@@ -22,9 +22,11 @@ import {
   Calendar,
   Edit3,
   X,
+  Repeat,
 } from "lucide-react-native";
 import { Input } from "@/components/ui/input";
 import { Caption, FinancialAmount } from "@/components/ui/typography";
+import { SwipeableRow } from "@/components/ui/swipeable-row";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { rupeesToPaise } from "@/lib/utils";
 import { Transaction } from "@/types";
@@ -34,9 +36,11 @@ export default function TransactionsScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "expense" | "income" | "transfer">("all");
   const [selectedAccountFilter, setSelectedAccountFilter] = useState<string>("all");
+  const [showAccountFilter, setShowAccountFilter] = useState(false);
 
   const transactions = useFinanceStore((s) => s.transactions);
   const accounts = useFinanceStore((s) => s.accounts);
+  const addTransaction = useFinanceStore((s) => s.addTransaction);
   const deleteTransaction = useFinanceStore((s) => s.deleteTransaction);
   const updateTransaction = useFinanceStore((s) => s.updateTransaction);
 
@@ -90,6 +94,24 @@ export default function TransactionsScreen() {
     return matchesSearch && matchesType && matchesAccount;
   });
 
+  const handleRepeat = (tx: Transaction) => {
+    addTransaction({
+      user_id: "local-user",
+      account_id: tx.account_id,
+      category_id: tx.category_id ?? null,
+      destination_account_id: tx.destination_account_id ?? null,
+      amount_paise: tx.amount_paise,
+      type: tx.type,
+      description: tx.description,
+      notes: tx.notes,
+      platform: tx.platform,
+      payment_mode: tx.payment_mode || "upi",
+      upi_app: tx.upi_app,
+      transaction_date: new Date().toISOString(),
+    });
+    Alert.alert("Repeated", `Logged "${tx.description}" again for today.`);
+  };
+
   const handleDelete = (id: string, desc: string) => {
     Alert.alert(
       "Delete Transaction",
@@ -125,7 +147,7 @@ export default function TransactionsScreen() {
               letterSpacing: 1,
             }}
           >
-            AUDIT & HISTORY
+            ACTIVITY
           </Text>
           <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
             Transactions
@@ -133,6 +155,34 @@ export default function TransactionsScreen() {
         </View>
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          {accounts.length > 1 && (
+            <TouchableOpacity
+              onPress={() => setShowAccountFilter((v) => !v)}
+              style={{
+                paddingHorizontal: 12,
+                height: 36,
+                backgroundColor: showAccountFilter || selectedAccountFilter !== "all" ? "#121214" : "#FFFFFF",
+                borderRadius: 18,
+                alignItems: "center",
+                justifyContent: "center",
+                borderWidth: 1,
+                borderColor: showAccountFilter || selectedAccountFilter !== "all" ? "#121214" : "#EAEAE5",
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 11,
+                  fontWeight: "800",
+                  color: showAccountFilter || selectedAccountFilter !== "all" ? "#FFFFFF" : "#121214",
+                }}
+              >
+                {selectedAccountFilter === "all"
+                  ? "Account ▾"
+                  : accounts.find((a) => a.id === selectedAccountFilter)?.name || "Account"}
+              </Text>
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/calendar")}
             style={{
@@ -147,22 +197,6 @@ export default function TransactionsScreen() {
             }}
           >
             <Calendar size={17} color="#121214" strokeWidth={2.4} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => router.push("/transaction/new")}
-            style={{
-              width: 36,
-              height: 36,
-              backgroundColor: "#FFC83B",
-              borderRadius: 18,
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: 1,
-              borderColor: "#E8BC52",
-            }}
-          >
-            <Plus size={18} color="#121214" strokeWidth={2.6} />
           </TouchableOpacity>
         </View>
       </View>
@@ -213,8 +247,8 @@ export default function TransactionsScreen() {
         </ScrollView>
       </View>
 
-      {/* Account Quick Filters */}
-      {accounts.length > 1 && (
+      {/* Account Quick Filters (toggled via header chip) */}
+      {accounts.length > 1 && showAccountFilter && (
         <View style={{ paddingHorizontal: 20, marginBottom: 8 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {["all", ...accounts.map((a) => a.id)].map((id) => {
@@ -293,174 +327,182 @@ export default function TransactionsScreen() {
             </Text>
           </View>
         ) : (
-          filteredTransactions.map((tx) => {
-            const isIncome = tx.type === "income";
-            const isTransfer = tx.type === "transfer";
+          <>
+            <Text style={{ fontSize: 10, fontWeight: "700", color: "#A1A1AA", textAlign: "center", marginBottom: 8 }}>
+              Tip: Tap a row to edit · Swipe right to repeat · Swipe left to delete
+            </Text>
+            {filteredTransactions.map((tx) => {
+              const isIncome = tx.type === "income";
+              const isTransfer = tx.type === "transfer";
 
-            return (
-              <View
-                key={tx.id}
-                style={{
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: 20,
-                  padding: 14,
-                  marginBottom: 10,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  borderWidth: 1,
-                  borderColor: "#EAEAE5",
-                }}
-              >
-                {/* Left: icon + details */}
-                <View style={{ flexDirection: "row", alignItems: "center", flex: 1, gap: 12 }}>
-                  <View
+              return (
+                <SwipeableRow
+                  key={tx.id}
+                  leftAction={{
+                    label: "Repeat",
+                    color: "#FFC83B",
+                    textColor: "#121214",
+                    icon: <Repeat size={16} color="#121214" />,
+                    onPress: () => handleRepeat(tx),
+                  }}
+                  rightAction={{
+                    label: "Delete",
+                    color: "#EF4444",
+                    textColor: "#FFFFFF",
+                    icon: <Trash2 size={16} color="#FFFFFF" />,
+                    onPress: () => handleDelete(tx.id, tx.description),
+                  }}
+                >
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => openEdit(tx)}
                     style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 16,
+                      backgroundColor: "#FFFFFF",
+                      borderRadius: 24,
+                      padding: 14,
+                      flexDirection: "row",
                       alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: isIncome ? "#E6FBF2" : isTransfer ? "#EBF4FF" : "#FEECEB",
+                      justifyContent: "space-between",
+                      borderWidth: 1,
+                      borderColor: "#EAEAE5",
                     }}
                   >
-                    {isIncome ? (
-                      <ArrowDownLeft size={18} color="#10B981" />
-                    ) : isTransfer ? (
-                      <ArrowLeftRight size={18} color="#3B82F6" />
-                    ) : (
-                      <ArrowUpRight size={18} color="#EF4444" />
-                    )}
-                  </View>
-
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}
-                      numberOfLines={1}
-                    >
-                      {tx.description}
-                    </Text>
-                    <Text style={{ fontSize: 11, color: "#A1A1AA", marginTop: 2 }}>
-                      {tx.account?.name ?? "Account"} ·{" "}
-                      {new Date(tx.transaction_date).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </Text>
-
-                    {/* Platform & UPI badges */}
-                    {(tx.platform || tx.upi_app || tx.payment_mode) && (
+                    {/* Left: icon + details */}
+                    <View style={{ flexDirection: "row", alignItems: "center", flex: 1, gap: 12 }}>
                       <View
                         style={{
-                          flexDirection: "row",
-                          gap: 6,
-                          marginTop: 5,
-                          flexWrap: "wrap",
+                          width: 42,
+                          height: 42,
+                          borderRadius: 16,
+                          alignItems: "center",
+                          justifyContent: "center",
+                          backgroundColor: isIncome ? "#E6FBF2" : isTransfer ? "#EBF4FF" : "#FEECEB",
                         }}
                       >
-                        {tx.platform && (
+                        {isIncome ? (
+                          <ArrowDownLeft size={18} color="#10B981" />
+                        ) : isTransfer ? (
+                          <ArrowLeftRight size={18} color="#3B82F6" />
+                        ) : (
+                          <ArrowUpRight size={18} color="#EF4444" />
+                        )}
+                      </View>
+
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}
+                          numberOfLines={1}
+                        >
+                          {tx.description}
+                        </Text>
+                        <Text style={{ fontSize: 11, color: "#A1A1AA", marginTop: 2 }}>
+                          {tx.account?.name ?? "Account"} ·{" "}
+                          {new Date(tx.transaction_date).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </Text>
+
+                        {/* Platform & UPI badges */}
+                        {(tx.platform || tx.upi_app || tx.payment_mode) && (
                           <View
                             style={{
-                              backgroundColor: "#F7F7F5",
-                              paddingHorizontal: 8,
-                              paddingVertical: 2,
-                              borderRadius: 999,
-                              borderWidth: 1,
-                              borderColor: "#EAEAE5",
+                              flexDirection: "row",
+                              gap: 6,
+                              marginTop: 5,
+                              flexWrap: "wrap",
                             }}
                           >
-                            <Text style={{ fontSize: 10, fontWeight: "700", color: "#52525B" }}>
-                              {tx.platform}
-                            </Text>
+                            {tx.platform && (
+                              <View
+                                style={{
+                                  backgroundColor: "#F7F7F5",
+                                  paddingHorizontal: 8,
+                                  paddingVertical: 2,
+                                  borderRadius: 999,
+                                  borderWidth: 1,
+                                  borderColor: "#EAEAE5",
+                                }}
+                              >
+                                <Text style={{ fontSize: 10, fontWeight: "700", color: "#52525B" }}>
+                                  {tx.platform}
+                                </Text>
+                              </View>
+                            )}
+                            {tx.upi_app ? (
+                              <View
+                                style={{
+                                  backgroundColor: "#FFF4D2",
+                                  paddingHorizontal: 8,
+                                  paddingVertical: 2,
+                                  borderRadius: 999,
+                                }}
+                              >
+                                <Text style={{ fontSize: 10, fontWeight: "800", color: "#B45309" }}>
+                                  {tx.upi_app === "gpay"
+                                    ? "GPay"
+                                    : tx.upi_app === "phonepe"
+                                    ? "PhonePe"
+                                    : (tx.upi_app as string).toUpperCase()}
+                                </Text>
+                              </View>
+                            ) : tx.payment_mode ? (
+                              <View
+                                style={{
+                                  backgroundColor: "#F0EFEA",
+                                  paddingHorizontal: 8,
+                                  paddingVertical: 2,
+                                  borderRadius: 999,
+                                }}
+                              >
+                                <Text
+                                  style={{
+                                    fontSize: 10,
+                                    fontWeight: "600",
+                                    color: "#71717A",
+                                    textTransform: "capitalize",
+                                  }}
+                                >
+                                  {tx.payment_mode}
+                                </Text>
+                              </View>
+                            ) : null}
                           </View>
                         )}
-                        {tx.upi_app ? (
-                          <View
+
+                        {tx.notes ? (
+                          <Text
                             style={{
-                              backgroundColor: "#FFF4D2",
-                              paddingHorizontal: 8,
-                              paddingVertical: 2,
-                              borderRadius: 999,
+                              fontSize: 11,
+                              color: "#A1A1AA",
+                              fontStyle: "italic",
+                              marginTop: 3,
                             }}
+                            numberOfLines={1}
                           >
-                            <Text style={{ fontSize: 10, fontWeight: "800", color: "#B45309" }}>
-                              {tx.upi_app === "gpay"
-                                ? "GPay"
-                                : tx.upi_app === "phonepe"
-                                ? "PhonePe"
-                                : (tx.upi_app as string).toUpperCase()}
-                            </Text>
-                          </View>
-                        ) : tx.payment_mode ? (
-                          <View
-                            style={{
-                              backgroundColor: "#F0EFEA",
-                              paddingHorizontal: 8,
-                              paddingVertical: 2,
-                              borderRadius: 999,
-                            }}
-                          >
-                            <Text
-                              style={{
-                                fontSize: 10,
-                                fontWeight: "600",
-                                color: "#71717A",
-                                textTransform: "capitalize",
-                              }}
-                            >
-                              {tx.payment_mode}
-                            </Text>
-                          </View>
+                            "{tx.notes}"
+                          </Text>
                         ) : null}
                       </View>
-                    )}
+                    </View>
 
-                    {tx.notes ? (
-                      <Text
-                        style={{
-                          fontSize: 11,
-                          color: "#A1A1AA",
-                          fontStyle: "italic",
-                          marginTop: 3,
-                        }}
-                        numberOfLines={1}
-                      >
-                        "{tx.notes}"
+                    {/* Right: amount */}
+                    <View style={{ alignItems: "flex-end", paddingLeft: 8 }}>
+                      <FinancialAmount
+                        amountPaise={tx.amount_paise}
+                        type={isIncome ? "income" : isTransfer ? "neutral" : "expense"}
+                        prefix={isIncome ? "+" : isTransfer ? "" : "-"}
+                        className="text-sm font-black"
+                      />
+                      <Text style={{ fontSize: 10, fontWeight: "700", color: "#A1A1AA", marginTop: 4 }}>
+                        Tap to edit
                       </Text>
-                    ) : null}
-                  </View>
-                </View>
-
-                {/* Right: amount + delete */}
-                <View style={{ alignItems: "flex-end", paddingLeft: 8 }}>
-                  <FinancialAmount
-                    amountPaise={tx.amount_paise}
-                    type={isIncome ? "income" : isTransfer ? "neutral" : "expense"}
-                    prefix={isIncome ? "+" : isTransfer ? "" : "-"}
-                    className="text-sm font-black"
-                  />
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 }}>
-                    <TouchableOpacity
-                      onPress={() => openEdit(tx)}
-                      style={{ padding: 6, opacity: 0.7 }}
-                      activeOpacity={0.7}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <Edit3 size={13} color="#121214" />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => handleDelete(tx.id, tx.description)}
-                      style={{ padding: 6, opacity: 0.6 }}
-                      activeOpacity={0.7}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <Trash2 size={13} color="#EF4444" />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            );
-          })
+                    </View>
+                  </TouchableOpacity>
+                </SwipeableRow>
+              );
+            })}
+          </>
         )}
       </ScrollView>
 
@@ -472,7 +514,7 @@ export default function TransactionsScreen() {
         onRequestClose={() => setEditingTx(null)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1 }}
         >
           <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}>
