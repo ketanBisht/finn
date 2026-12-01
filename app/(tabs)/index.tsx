@@ -19,9 +19,12 @@ import {
   PieChart,
   Zap,
   BarChart3,
+  Repeat,
+  ChevronRight,
 } from "lucide-react-native";
 import { Caption, FinancialAmount } from "@/components/ui/typography";
 import { QuickLogModal } from "@/components/QuickLogModal";
+import { PaymentMethodsSetupModal } from "@/components/PaymentMethodsSetupModal";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { formatCurrencyFromPaise } from "@/lib/utils";
@@ -32,15 +35,26 @@ export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const [hideBalances, setHideBalances] = useState(false);
   const [quickModalType, setQuickModalType] = useState<TransactionType | null>(null);
+  const [setupDismissed, setSetupDismissed] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const profile = useAuthStore((s) => s.profile);
 
+  const isHydrated = useFinanceStore((s) => s.isHydrated);
   const accounts = useFinanceStore((s) => s.accounts);
   const transactions = useFinanceStore((s) => s.transactions);
   const addTransaction = useFinanceStore((s) => s.addTransaction);
   const budgets = useFinanceStore((s) => s.budgets);
   const overallMonthlyBudgets = useFinanceStore((s) => s.overallMonthlyBudgets);
   const debts = useFinanceStore((s) => s.debts);
+  const subscriptions = useFinanceStore((s) => s.subscriptions);
+
+  const activeSubs = subscriptions.filter((s) => s.status === "active");
+  const monthlySubsPaise = activeSubs.reduce((sum, s) => {
+    if (s.billing_cycle === "weekly") return sum + s.amount_paise * 4.33;
+    if (s.billing_cycle === "quarterly") return sum + s.amount_paise / 3;
+    if (s.billing_cycle === "yearly") return sum + s.amount_paise / 12;
+    return sum + s.amount_paise;
+  }, 0);
 
   // Net Balance across active accounts
   const totalBalancePaise = accounts.reduce(
@@ -399,7 +413,7 @@ export default function DashboardScreen() {
         <View style={{ flexDirection: "row", gap: 10, marginBottom: 18 }}>
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={() => router.push("/(tabs)/budgets")}
+            onPress={() => router.push("/budgets")}
             style={{
               flex: 1,
               backgroundColor: "#FFFFFF",
@@ -445,7 +459,7 @@ export default function DashboardScreen() {
 
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={() => router.push("/(tabs)/debts")}
+            onPress={() => router.push("/debts")}
             style={{
               flex: 1,
               backgroundColor: "#FFFFFF",
@@ -474,6 +488,51 @@ export default function DashboardScreen() {
             </Text>
           </TouchableOpacity>
         </View>
+
+        {/* Compact Subscriptions & Bills Bar */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => router.push("/subscriptions")}
+          style={{
+            backgroundColor: "#FFFFFF",
+            borderRadius: 18,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+            marginBottom: 18,
+            borderWidth: 1,
+            borderColor: "#EAEAE5",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 10,
+                backgroundColor: "#EEF2FF",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Repeat size={15} color="#4F46E5" />
+            </View>
+            <View>
+              <Text style={{ fontSize: 12, fontWeight: "800", color: "#121214" }}>
+                Subscriptions & Bills
+              </Text>
+              <Text style={{ fontSize: 11, color: "#71717A" }}>
+                {activeSubs.length} active ·{" "}
+                {hideBalances
+                  ? "₹ ••••"
+                  : `${formatCurrencyFromPaise(Math.round(monthlySubsPaise), { showDecimals: false })}/mo`}
+              </Text>
+            </View>
+          </View>
+          <ChevronRight size={16} color="#A1A1AA" />
+        </TouchableOpacity>
 
         {/* 3. Recent Activity */}
         <View>
@@ -581,6 +640,12 @@ export default function DashboardScreen() {
         initialType={quickModalType ?? "expense"}
         onClose={() => setQuickModalType(null)}
         onSaved={(summary) => showToast(`Saved: ${summary}`)}
+      />
+
+      {/* Early Payment Methods Setup (shown when user has no methods configured) */}
+      <PaymentMethodsSetupModal
+        visible={isHydrated && accounts.length === 0 && !setupDismissed}
+        onClose={() => setSetupDismissed(true)}
       />
 
       {/* Lightweight Toast Pill */}

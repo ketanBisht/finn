@@ -184,7 +184,7 @@ export default function TransactionsScreen() {
           )}
 
           <TouchableOpacity
-            onPress={() => router.push("/(tabs)/calendar")}
+            onPress={() => router.push("/calendar")}
             style={{
               width: 36,
               height: 36,

@@ -11,9 +11,11 @@ import {
   KeyboardAvoidingView,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router } from "expo-router";
 import {
   Plus,
   X,
+  ArrowLeft,
   ArrowUpRight,
   ArrowDownLeft,
   CheckCircle2,
@@ -28,7 +30,7 @@ import { Caption } from "@/components/ui/typography";
 import { Input } from "@/components/ui/input";
 import { SwipeableRow } from "@/components/ui/swipeable-row";
 import { useFinanceStore } from "@/store/useFinanceStore";
-import { formatCurrencyFromPaise, rupeesToPaise } from "@/lib/utils";
+import { accountTypeToPaymentMode, formatCurrencyFromPaise, rupeesToPaise } from "@/lib/utils";
 import { Debt, DebtDirection } from "@/types";
 
 export default function DebtsScreen() {
@@ -127,9 +129,10 @@ export default function DebtsScreen() {
         status: "pending",
       });
 
-      // Automatically create corresponding transaction if an account was chosen
+      // Automatically create corresponding transaction if a payment method was chosen
       if (selectedAccountId) {
         const isLending = direction === "given";
+        const chosenMethod = accounts.find((a) => a.id === selectedAccountId);
         addTransaction({
           user_id: "local-user",
           account_id: selectedAccountId,
@@ -142,7 +145,7 @@ export default function DebtsScreen() {
             : `Borrowed from ${personName.trim()}`,
           notes: notes.trim() || undefined,
           platform: "Debts",
-          payment_mode: "other",
+          payment_mode: accountTypeToPaymentMode(chosenMethod?.type),
           transaction_date: new Date().toISOString(),
         });
       }
@@ -162,9 +165,10 @@ export default function DebtsScreen() {
 
     settleDebt(id, paise);
 
-    // If an account was chosen for settlement, record the transaction!
+    // If a payment method was chosen for settlement, record the transaction!
     if (settleAccountId) {
       const isLendingResolved = targetDebt.direction === "given";
+      const chosenMethod = accounts.find((a) => a.id === settleAccountId);
       // If you lent money, resolving it means you RECEIVE money back (income)!
       // If you borrowed money, resolving it means you PAY money back (expense)!
       addTransaction({
@@ -179,7 +183,7 @@ export default function DebtsScreen() {
           : `Loan repayment to ${targetDebt.person_name}`,
         notes: `Debt settlement record`,
         platform: "Debts",
-        payment_mode: "other",
+        payment_mode: accountTypeToPaymentMode(chosenMethod?.type),
         transaction_date: new Date().toISOString(),
       });
     }
@@ -221,11 +225,28 @@ export default function DebtsScreen() {
           justifyContent: "space-between",
         }}
       >
-        <View>
-          <Caption>LENDING & BORROWING</Caption>
-          <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
-            Debts
-          </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: "#FFFFFF",
+              borderWidth: 1,
+              borderColor: "#EAEAE5",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <ArrowLeft size={18} color="#121214" />
+          </TouchableOpacity>
+          <View>
+            <Caption>LENDING & BORROWING</Caption>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
+              Debts
+            </Text>
+          </View>
         </View>
         <TouchableOpacity
           onPress={() => { resetForm(); setAddModalVisible(true); }}
@@ -391,7 +412,10 @@ export default function DebtsScreen() {
             const outstanding = debt.amount_paise - debt.settled_paise;
             const isGiven = debt.direction === "given";
             const isSettled = debt.status === "settled";
-            const pct = Math.round((debt.settled_paise / debt.amount_paise) * 100);
+            const pct =
+              debt.amount_paise > 0
+                ? Math.round((debt.settled_paise / debt.amount_paise) * 100)
+                : 0;
 
             return (
               <SwipeableRow

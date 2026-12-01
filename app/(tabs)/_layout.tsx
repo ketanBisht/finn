@@ -43,7 +43,7 @@ const VISIBLE_TABS: Record<
 > = {
   index: { label: "Home", Icon: LayoutDashboard },
   transactions: { label: "Activity", Icon: ArrowLeftRight },
-  accounts: { label: "Accounts", Icon: Wallet },
+  accounts: { label: "Methods", Icon: Wallet },
   settings: { label: "More", Icon: Grid },
 };
 
@@ -198,11 +198,6 @@ export default function TabsLayout() {
         <Tabs.Screen name="transactions" options={{ title: "Activity" }} />
         <Tabs.Screen name="accounts" options={{ title: "Accounts" }} />
         <Tabs.Screen name="settings" options={{ title: "More" }} />
-
-        {/* Secondary screens kept as hidden routes */}
-        <Tabs.Screen name="debts" options={{ href: null }} />
-        <Tabs.Screen name="budgets" options={{ href: null }} />
-        <Tabs.Screen name="calendar" options={{ href: null }} />
       </Tabs>
 
       <QuickLogModal

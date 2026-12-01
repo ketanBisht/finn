@@ -24,7 +24,7 @@ import {
 } from "lucide-react-native";
 import { TransactionType } from "@/types";
 import { useFinanceStore } from "@/store/useFinanceStore";
-import { rupeesToPaise } from "@/lib/utils";
+import { accountTypeToPaymentMode, rupeesToPaise } from "@/lib/utils";
 
 interface QuickLogModalProps {
   visible: boolean;
@@ -124,10 +124,11 @@ export function QuickLogModal({
     }
 
     const catObj = filteredCategories.find((c) => c.id === selectedCategoryId);
+    const selectedAcc = accounts.find((a) => a.id === selectedAccountId);
     const finalDesc =
       description.trim() ||
       (type === "transfer"
-        ? "Account Transfer"
+        ? "Method Transfer"
         : catObj?.name || (type === "income" ? "Income" : "Expense"));
 
     addTransaction({
@@ -139,7 +140,10 @@ export function QuickLogModal({
       amount_paise: amountPaise,
       type,
       description: finalDesc,
-      payment_mode: type === "transfer" ? "netbanking" : "upi",
+      payment_mode:
+        type === "transfer"
+          ? "other"
+          : accountTypeToPaymentMode(selectedAcc?.type),
       transaction_date: new Date().toISOString(),
     });
 
@@ -281,36 +285,48 @@ export function QuickLogModal({
             </ScrollView>
           )}
 
-          {/* 1-Tap Account Strip */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.strip}
-            contentContainerStyle={styles.stripContent}
-          >
-            {accounts.map((acc) => {
-              const isSelected = selectedAccountId === acc.id;
-              return (
-                <TouchableOpacity
-                  key={acc.id}
-                  onPress={() => setSelectedAccountId(acc.id)}
-                  style={[
-                    styles.pill,
-                    isSelected && styles.pillDark,
-                  ]}
-                >
-                  <Text
+          {/* 1-Tap User Payment Methods Strip */}
+          {accounts.length === 0 ? (
+            <TouchableOpacity
+              onPress={() => {
+                onClose();
+                router.push("/(tabs)/accounts");
+              }}
+              style={[styles.pill, { alignSelf: "flex-start", marginBottom: 8, backgroundColor: "#FFF4D2", borderColor: "#E8BC52" }]}
+            >
+              <Text style={styles.pillText}>+ Add your payment methods first →</Text>
+            </TouchableOpacity>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.strip}
+              contentContainerStyle={styles.stripContent}
+            >
+              {accounts.map((acc) => {
+                const isSelected = selectedAccountId === acc.id;
+                return (
+                  <TouchableOpacity
+                    key={acc.id}
+                    onPress={() => setSelectedAccountId(acc.id)}
                     style={[
-                      styles.pillText,
-                      isSelected && { color: "#FFFFFF" },
+                      styles.pill,
+                      isSelected && styles.pillDark,
                     ]}
                   >
-                    {type === "transfer" ? `From: ${acc.name}` : acc.name}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+                    <Text
+                      style={[
+                        styles.pillText,
+                        isSelected && { color: "#FFFFFF" },
+                      ]}
+                    >
+                      {type === "transfer" ? `From: ${acc.name}` : acc.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
 
           {/* Destination Account Strip for Transfers */}
           {type === "transfer" && (
@@ -526,6 +542,26 @@ const styles = StyleSheet.create({
   strip: {
     marginBottom: 8,
     maxHeight: 38,
+  },
+  modeRow: {
+    flexDirection: "row",
+    gap: 6,
+    marginBottom: 8,
+  },
+  modePill: {
+    flex: 1,
+    paddingVertical: 7,
+    borderRadius: 12,
+    backgroundColor: "#F7F7F5",
+    borderWidth: 1,
+    borderColor: "#EAEAE5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modePillText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#121214",
   },
   stripContent: {
     gap: 6,

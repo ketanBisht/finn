@@ -220,9 +220,9 @@ export default function AccountsScreen() {
         }}
       >
         <View>
-          <Caption>PORTFOLIO & WALLETS</Caption>
+          <Caption>CASH, UPI, CARDS & WALLETS</Caption>
           <Text className="text-xl font-black text-[#121214]">
-            Accounts & Wallets
+            Payment Methods
           </Text>
         </View>
 
@@ -326,7 +326,7 @@ export default function AccountsScreen() {
 
         {/* Debts & Udhar Module Banner */}
         <TouchableOpacity
-          onPress={() => router.push("/(tabs)/debts")}
+          onPress={() => router.push("/debts")}
           activeOpacity={0.8}
           style={{
             backgroundColor: "#FFFFFF",
@@ -387,9 +387,9 @@ export default function AccountsScreen() {
         <View className="mb-4">
           <View className="flex-row items-center justify-between mb-3 px-1">
             <Text className="text-xs font-black text-[#121214] uppercase tracking-wider">
-              Connected Accounts ({accounts.length})
+              Your Payment Methods ({accounts.length})
             </Text>
-            <Caption>Tap any account to edit</Caption>
+            <Caption>Tap any method to edit</Caption>
           </View>
 
           {accounts.map((acc) => {

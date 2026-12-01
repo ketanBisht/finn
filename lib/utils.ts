@@ -120,3 +120,12 @@ export function daysUntil(dateStr: string): number {
   target.setHours(0, 0, 0, 0);
   return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
+
+export function accountTypeToPaymentMode(
+  type?: string
+): "cash" | "wallet" | "card" | "upi" {
+  if (type === "cash") return "cash";
+  if (type === "wallet") return "wallet";
+  if (type === "credit_card") return "card";
+  return "upi";
+}

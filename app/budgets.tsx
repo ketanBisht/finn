@@ -10,8 +10,10 @@ import {
   KeyboardAvoidingView,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router } from "expo-router";
 import {
   Plus,
+  ArrowLeft,
   Target,
   Trash2,
   X,
@@ -201,11 +203,28 @@ export default function BudgetsScreen() {
           justifyContent: "space-between",
         }}
       >
-        <View>
-          <Caption>TOP-DOWN BUDGETING</Caption>
-          <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
-            Monthly Budget
-          </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: "#FFFFFF",
+              borderWidth: 1,
+              borderColor: "#EAEAE5",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <ArrowLeft size={18} color="#121214" />
+          </TouchableOpacity>
+          <View>
+            <Caption>TOP-DOWN BUDGETING</Caption>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
+              Monthly Budget
+            </Text>
+          </View>
         </View>
 
         <TouchableOpacity

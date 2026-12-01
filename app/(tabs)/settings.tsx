@@ -412,7 +412,7 @@ export default function SettingsScreen() {
 
           {/* Monthly Budgets Shortcut */}
           <TouchableOpacity
-            onPress={() => router.push("/(tabs)/budgets")}
+            onPress={() => router.push("/budgets")}
             activeOpacity={0.7}
             style={{
               flexDirection: "row",
@@ -450,7 +450,7 @@ export default function SettingsScreen() {
 
           {/* Debts / Loans Shortcut */}
           <TouchableOpacity
-            onPress={() => router.push("/(tabs)/debts")}
+            onPress={() => router.push("/debts")}
             activeOpacity={0.7}
             style={{
               flexDirection: "row",
@@ -518,44 +518,6 @@ export default function SettingsScreen() {
                 </Text>
                 <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
                   {subscriptions.length} recurring commitments
-                </Text>
-              </View>
-            </View>
-            <ChevronRight size={16} color="#A1A1AA" />
-          </TouchableOpacity>
-
-          {/* Custom Platforms Shortcut */}
-          <TouchableOpacity
-            onPress={() => setPlatformsModalVisible(true)}
-            activeOpacity={0.7}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              paddingVertical: 12,
-              borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
-            }}
-          >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <View
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 14,
-                  backgroundColor: "#EBF4FF",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Store size={18} color="#2563EB" />
-              </View>
-              <View>
-                <Text style={{ fontSize: 14, fontWeight: "800", color: "#121214" }}>
-                  Online Platforms & Merchants
-                </Text>
-                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
-                  {customPlatforms.length} custom tags added
                 </Text>
               </View>
             </View>

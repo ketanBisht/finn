@@ -31,7 +31,7 @@ import {
   Check,
 } from "lucide-react-native";
 import { useFinanceStore } from "@/store/useFinanceStore";
-import { formatCurrencyFromPaise, rupeesToPaise, daysUntil } from "@/lib/utils";
+import { accountTypeToPaymentMode, formatCurrencyFromPaise, rupeesToPaise, daysUntil } from "@/lib/utils";
 import { Subscription, SubscriptionBillingCycle, SubscriptionStatus } from "@/types";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -177,6 +177,11 @@ export default function SubscriptionsScreen() {
     if (!name) return Alert.alert("Missing Name", "Please enter a name for this obligation.");
     if (amount <= 0) return Alert.alert("Missing Amount", "Please enter a valid amount in ₹.");
 
+    const chosenMethod = accounts.find((a) => a.id === form.account_id);
+    const derivedMode = form.account_id
+      ? accountTypeToPaymentMode(chosenMethod?.type)
+      : undefined;
+
     if (editTarget) {
       updateSubscription(editTarget.id, {
         name,
@@ -186,6 +191,7 @@ export default function SubscriptionsScreen() {
         status: form.status,
         notes: form.notes.trim() || null,
         account_id: form.account_id || null,
+        payment_mode: derivedMode,
       });
     } else {
       addSubscription({
@@ -197,6 +203,7 @@ export default function SubscriptionsScreen() {
         status: form.status,
         notes: form.notes.trim() || null,
         account_id: form.account_id || null,
+        payment_mode: derivedMode,
         category_id: null,
         auto_log: false,
       });
@@ -490,10 +497,10 @@ export default function SubscriptionsScreen() {
                 </View>
               )}
 
-              {/* Account Association */}
+              {/* Payment Method Association */}
               {accounts.length > 0 && (
                 <View style={styles.field}>
-                  <Text style={styles.fieldLabel}>Deducted From Account</Text>
+                  <Text style={styles.fieldLabel}>Payment Method</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                     <TouchableOpacity
                       style={[styles.quickChip, !form.account_id && styles.quickChipActive]}
@@ -614,6 +621,7 @@ function SubCard({
         <Text style={styles.subMeta}>
           {CYCLE_LABELS[sub.billing_cycle]}
           {sub.status === "active" && ` · ${daysLabel(days)}`}
+          {sub.payment_mode && ` · ${sub.payment_mode.toUpperCase()}`}
           {sub.account && ` · ${sub.account.name}`}
         </Text>
         {sub.notes ? <Text style={styles.subNotes} numberOfLines={1}>{sub.notes}</Text> : null}

@@ -86,7 +86,7 @@ function AppShell() {
   return (
     <>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F7F5" } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen
@@ -104,6 +104,24 @@ function AppShell() {
         />
         <Stack.Screen
           name="subscriptions"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="debts"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="budgets"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="calendar"
           options={{
             headerShown: false,
           }}
