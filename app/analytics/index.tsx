@@ -23,10 +23,12 @@ import {
 } from "lucide-react-native";
 import { Caption, FinancialAmount } from "@/components/ui/typography";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useAppTheme } from "@/lib/theme";
 import { formatCurrencyFromPaise } from "@/lib/utils";
 
 export default function AnalyticsScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
   const [activeTab, setActiveTab] = useState<"platforms" | "upi" | "categories">("platforms");
 
   const transactions = useFinanceStore((s) => s.transactions);
@@ -123,29 +125,38 @@ export default function AnalyticsScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Top Header - Guaranteed Notch Clearance */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 10,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
         }}
       >
-        <View className="flex-row items-center gap-3">
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <TouchableOpacity
             onPress={() => router.back()}
-            className="w-9 h-9 rounded-full bg-white border border-[#EAEAE5] items-center justify-center"
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: theme.card,
+              borderWidth: 1,
+              borderColor: theme.border,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <ArrowLeft size={18} color="#121214" />
+            <ArrowLeft size={18} color={theme.text} />
           </TouchableOpacity>
           <View>
             <Caption>SPEND INTELLIGENCE</Caption>
-            <Text className="text-xl font-black text-[#121214]">
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
               Analytics & Insights
             </Text>
           </View>
@@ -227,7 +238,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* Analytics Mode Tabs */}
-        <View style={{ flexDirection: "row", padding: 4, backgroundColor: "#EAEAE5", borderRadius: 9999, marginBottom: 16 }}>
+        <View style={{ flexDirection: "row", padding: 4, backgroundColor: theme.cardAlt, borderRadius: 9999, marginBottom: 16 }}>
           <TouchableOpacity
             onPress={() => setActiveTab("platforms")}
             style={{
@@ -235,11 +246,11 @@ export default function AnalyticsScreen() {
               paddingVertical: 8,
               borderRadius: 9999,
               alignItems: "center",
-              backgroundColor: activeTab === "platforms" ? "#FFC83B" : "transparent",
+              backgroundColor: activeTab === "platforms" ? theme.accent : "transparent",
             }}
           >
-            <Text style={{ fontSize: 11, fontWeight: "800", color: "#121214" }}>
-              Platforms ({platformAnalytics.length})
+            <Text style={{ fontSize: 11, fontWeight: "800", color: activeTab === "platforms" ? theme.accentText : theme.textMuted }}>
+              Methods ({platformAnalytics.length})
             </Text>
           </TouchableOpacity>
 
@@ -250,11 +261,11 @@ export default function AnalyticsScreen() {
               paddingVertical: 8,
               borderRadius: 9999,
               alignItems: "center",
-              backgroundColor: activeTab === "upi" ? "#FFC83B" : "transparent",
+              backgroundColor: activeTab === "upi" ? theme.accent : "transparent",
             }}
           >
-            <Text style={{ fontSize: 11, fontWeight: "800", color: "#121214" }}>
-              UPI & Payment
+            <Text style={{ fontSize: 11, fontWeight: "800", color: activeTab === "upi" ? theme.accentText : theme.textMuted }}>
+              Payment Mode
             </Text>
           </TouchableOpacity>
 
@@ -265,14 +276,14 @@ export default function AnalyticsScreen() {
               paddingVertical: 8,
               borderRadius: 9999,
               alignItems: "center",
-              backgroundColor: activeTab === "categories" ? "#121214" : "transparent",
+              backgroundColor: activeTab === "categories" ? theme.accent : "transparent",
             }}
           >
             <Text
               style={{
                 fontSize: 11,
                 fontWeight: "800",
-                color: activeTab === "categories" ? "#FFFFFF" : "#71717A",
+                color: activeTab === "categories" ? theme.accentText : theme.textMuted,
               }}
             >
               Categories
@@ -282,32 +293,31 @@ export default function AnalyticsScreen() {
 
         {/* 1. Platforms Analytics View */}
         {activeTab === "platforms" && (
-          <View className="bg-white rounded-[26px] p-5 mb-4 border border-[#EAEAE5] shadow-sm">
-            <View className="flex-row items-center gap-2 mb-3">
-              <Globe size={16} color="#121214" />
-              <Text className="text-xs font-black text-[#121214] uppercase tracking-wider">
+          <View style={{ backgroundColor: theme.card, borderRadius: 26, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: theme.border }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
+              <Globe size={16} color={theme.text} />
+              <Text style={{ fontSize: 12, fontWeight: "900", color: theme.text, textTransform: "uppercase", letterSpacing: 0.6 }}>
                 Spending by Merchant & App
               </Text>
             </View>
 
             {platformAnalytics.map((item, idx) => (
-              <View key={item.platform} className="mb-4">
-                <View className="flex-row items-center justify-between mb-1.5">
-                  <View className="flex-row items-center gap-2">
-                    <Text className="text-xs font-black text-[#71717A]">#{idx + 1}</Text>
-                    <Text className="text-sm font-bold text-[#121214]">{item.platform}</Text>
-                    <View className="bg-[#F7F7F5] px-2 py-0.5 rounded-full border border-[#EAEAE5]">
-                      <Text className="text-[10px] font-bold text-[#71717A]">{item.count} orders</Text>
+              <View key={item.platform} style={{ marginBottom: 16 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Text style={{ fontSize: 12, fontWeight: "900", color: theme.textMuted }}>#{idx + 1}</Text>
+                    <Text style={{ fontSize: 14, fontWeight: "700", color: theme.text }}>{item.platform}</Text>
+                    <View style={{ backgroundColor: theme.cardAlt, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1, borderColor: theme.border }}>
+                      <Text style={{ fontSize: 10, fontWeight: "700", color: theme.textMuted }}>{item.count} txns</Text>
                     </View>
                   </View>
-                  <Text className="text-sm font-black text-[#121214]">
+                  <Text style={{ fontSize: 14, fontWeight: "900", color: theme.text }}>
                     {formatCurrencyFromPaise(item.totalPaise)} ({item.percent}%)
                   </Text>
                 </View>
-                <View className="w-full bg-[#F0EFEA] rounded-full h-2 overflow-hidden">
+                <View style={{ width: "100%", backgroundColor: theme.cardAlt, borderRadius: 999, height: 8, overflow: "hidden" }}>
                   <View
-                    className="h-2 rounded-full bg-[#FFC83B]"
-                    style={{ width: `${item.percent}%` }}
+                    style={{ height: 8, borderRadius: 999, backgroundColor: theme.accent, width: `${item.percent}%` }}
                   />
                 </View>
               </View>
@@ -317,29 +327,28 @@ export default function AnalyticsScreen() {
 
         {/* 2. UPI & Payment Mode Analytics View */}
         {activeTab === "upi" && (
-          <View className="bg-white rounded-[26px] p-5 mb-4 border border-[#EAEAE5] shadow-sm">
-            <View className="flex-row items-center gap-2 mb-3">
-              <Smartphone size={16} color="#121214" />
-              <Text className="text-xs font-black text-[#121214] uppercase tracking-wider">
-                UPI & Payment Channel Breakdown
+          <View style={{ backgroundColor: theme.card, borderRadius: 26, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: theme.border }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
+              <Smartphone size={16} color={theme.text} />
+              <Text style={{ fontSize: 12, fontWeight: "900", color: theme.text, textTransform: "uppercase", letterSpacing: 0.6 }}>
+                Payment Mode Breakdown
               </Text>
             </View>
 
             {upiAnalytics.map((item) => (
-              <View key={item.mode} className="mb-4">
-                <View className="flex-row items-center justify-between mb-1.5">
-                  <View className="flex-row items-center gap-2">
-                    <Text className="text-sm font-bold text-[#121214]">{item.mode}</Text>
-                    <Text className="text-xs text-[#71717A]">({item.count} txns)</Text>
+              <View key={item.mode} style={{ marginBottom: 16 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Text style={{ fontSize: 14, fontWeight: "700", color: theme.text }}>{item.mode}</Text>
+                    <Text style={{ fontSize: 12, color: theme.textMuted }}>({item.count} txns)</Text>
                   </View>
-                  <Text className="text-sm font-black text-[#121214]">
+                  <Text style={{ fontSize: 14, fontWeight: "900", color: theme.text }}>
                     {formatCurrencyFromPaise(item.totalPaise)} ({item.percent}%)
                   </Text>
                 </View>
-                <View className="w-full bg-[#F0EFEA] rounded-full h-2 overflow-hidden">
+                <View style={{ width: "100%", backgroundColor: theme.cardAlt, borderRadius: 999, height: 8, overflow: "hidden" }}>
                   <View
-                    className="h-2 rounded-full bg-[#121214]"
-                    style={{ width: `${item.percent}%` }}
+                    style={{ height: 8, borderRadius: 999, backgroundColor: theme.accent, width: `${item.percent}%` }}
                   />
                 </View>
               </View>
@@ -349,34 +358,34 @@ export default function AnalyticsScreen() {
 
         {/* 3. Category Analytics View */}
         {activeTab === "categories" && (
-          <View className="bg-white rounded-[26px] p-5 mb-4 border border-[#EAEAE5] shadow-sm">
-            <View className="flex-row items-center gap-2 mb-3">
-              <PieChart size={16} color="#121214" />
-              <Text className="text-xs font-black text-[#121214] uppercase tracking-wider">
+          <View style={{ backgroundColor: theme.card, borderRadius: 26, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: theme.border }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
+              <PieChart size={16} color={theme.text} />
+              <Text style={{ fontSize: 12, fontWeight: "900", color: theme.text, textTransform: "uppercase", letterSpacing: 0.6 }}>
                 Category Expense Share
               </Text>
             </View>
 
             {categoryAnalytics.map((cat) => (
-              <View key={cat.id} className="mb-3.5">
-                <View className="flex-row items-center justify-between mb-1">
-                  <View className="flex-row items-center gap-2">
+              <View key={cat.id} style={{ marginBottom: 14 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <View
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: cat.color || "#FFC83B" }}
+                      style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: cat.color || theme.accent }}
                     />
-                    <Text className="text-xs font-bold text-[#121214]">{cat.name}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: theme.text }}>{cat.name}</Text>
                   </View>
-                  <Text className="text-xs font-black text-[#121214]">
+                  <Text style={{ fontSize: 12, fontWeight: "900", color: theme.text }}>
                     {formatCurrencyFromPaise(cat.spentPaise)} ({cat.percent}%)
                   </Text>
                 </View>
-                <View className="w-full bg-[#F0EFEA] rounded-full h-2 overflow-hidden">
+                <View style={{ width: "100%", backgroundColor: theme.cardAlt, borderRadius: 999, height: 8, overflow: "hidden" }}>
                   <View
-                    className="h-2 rounded-full"
                     style={{
+                      height: 8,
+                      borderRadius: 999,
                       width: `${cat.percent}%`,
-                      backgroundColor: cat.color || "#FFC83B",
+                      backgroundColor: cat.color || theme.accent,
                     }}
                   />
                 </View>

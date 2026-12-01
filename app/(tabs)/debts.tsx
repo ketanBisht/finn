@@ -29,12 +29,15 @@ import {
 import { Caption } from "@/components/ui/typography";
 import { Input } from "@/components/ui/input";
 import { SwipeableRow } from "@/components/ui/swipeable-row";
+import { SwipeTabView } from "@/components/SwipeTabView";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useAppTheme } from "@/lib/theme";
 import { accountTypeToPaymentMode, formatCurrencyFromPaise, rupeesToPaise } from "@/lib/utils";
 import { Debt, DebtDirection } from "@/types";
 
 export default function DebtsScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
   const [tab, setTab] = useState<"all" | "given" | "taken">("all");
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [editingDebt, setEditingDebt] = useState<Debt | null>(null);
@@ -212,41 +215,25 @@ export default function DebtsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <SwipeTabView tabIndex={1}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Header */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 10,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: "#FFFFFF",
-              borderWidth: 1,
-              borderColor: "#EAEAE5",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <ArrowLeft size={18} color="#121214" />
-          </TouchableOpacity>
-          <View>
-            <Caption>LENDING & BORROWING</Caption>
-            <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
-              Debts
-            </Text>
-          </View>
+        <View>
+          <Caption>LENDING & BORROWING</Caption>
+          <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
+            Debts
+          </Text>
         </View>
         <TouchableOpacity
           onPress={() => { resetForm(); setAddModalVisible(true); }}
@@ -267,7 +254,7 @@ export default function DebtsScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Summary Cards */}
@@ -275,23 +262,23 @@ export default function DebtsScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: "#E6FBF2",
+              backgroundColor: theme.incomeBg,
               borderRadius: 20,
               padding: 16,
               borderWidth: 1,
-              borderColor: "#6EE7B7",
+              borderColor: theme.isDark ? "#134E3A" : "#6EE7B7",
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
-              <TrendingUp size={14} color="#059669" />
-              <Text style={{ fontSize: 10, fontWeight: "800", color: "#059669", textTransform: "uppercase" }}>
+              <TrendingUp size={14} color={theme.income} />
+              <Text style={{ fontSize: 10, fontWeight: "800", color: theme.income, textTransform: "uppercase" }}>
                 You Lent
               </Text>
             </View>
-            <Text style={{ fontSize: 18, fontWeight: "900", color: "#059669" }}>
+            <Text style={{ fontSize: 18, fontWeight: "900", color: theme.income }}>
               {formatCurrencyFromPaise(givenTotal)}
             </Text>
-            <Text style={{ fontSize: 10, color: "#6EE7B7", fontWeight: "600", marginTop: 2 }}>
+            <Text style={{ fontSize: 10, color: theme.income, opacity: 0.75, fontWeight: "600", marginTop: 2 }}>
               Outstanding receivable
             </Text>
           </View>
@@ -299,23 +286,23 @@ export default function DebtsScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: "#FEECEB",
+              backgroundColor: theme.expenseBg,
               borderRadius: 20,
               padding: 16,
               borderWidth: 1,
-              borderColor: "#FCA5A5",
+              borderColor: theme.isDark ? "#5B212D" : "#FCA5A5",
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
-              <TrendingDown size={14} color="#DC2626" />
-              <Text style={{ fontSize: 10, fontWeight: "800", color: "#DC2626", textTransform: "uppercase" }}>
+              <TrendingDown size={14} color={theme.expense} />
+              <Text style={{ fontSize: 10, fontWeight: "800", color: theme.expense, textTransform: "uppercase" }}>
                 You Owe
               </Text>
             </View>
-            <Text style={{ fontSize: 18, fontWeight: "900", color: "#DC2626" }}>
+            <Text style={{ fontSize: 18, fontWeight: "900", color: theme.expense }}>
               {formatCurrencyFromPaise(takenTotal)}
             </Text>
-            <Text style={{ fontSize: 10, color: "#FCA5A5", fontWeight: "600", marginTop: 2 }}>
+            <Text style={{ fontSize: 10, color: theme.expense, opacity: 0.75, fontWeight: "600", marginTop: 2 }}>
               Outstanding payable
             </Text>
           </View>
@@ -325,12 +312,12 @@ export default function DebtsScreen() {
         {(givenTotal > 0 || takenTotal > 0) && (
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderRadius: 20,
               padding: 14,
               marginBottom: 16,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
@@ -338,7 +325,7 @@ export default function DebtsScreen() {
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <HandCoins size={18} color="#B45309" />
-              <Text style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: theme.text }}>
                 Net Position
               </Text>
             </View>
@@ -346,7 +333,7 @@ export default function DebtsScreen() {
               style={{
                 fontSize: 15,
                 fontWeight: "900",
-                color: givenTotal >= takenTotal ? "#059669" : "#DC2626",
+                color: givenTotal >= takenTotal ? theme.income : theme.expense,
               }}
             >
               {givenTotal >= takenTotal ? "+" : "-"}
@@ -368,16 +355,16 @@ export default function DebtsScreen() {
                   paddingVertical: 7,
                   paddingHorizontal: 14,
                   borderRadius: 999,
-                  backgroundColor: isActive ? "#FFC83B" : "#FFFFFF",
+                  backgroundColor: isActive ? theme.accent : theme.card,
                   borderWidth: 1,
-                  borderColor: isActive ? "#E8BC52" : "#EAEAE5",
+                  borderColor: isActive ? theme.accentBorder : theme.border,
                 }}
               >
                 <Text
                   style={{
                     fontSize: 12,
                     fontWeight: isActive ? "800" : "600",
-                    color: isActive ? "#121214" : "#71717A",
+                    color: isActive ? theme.accentText : theme.textMuted,
                   }}
                 >
                   {labels[t]}
@@ -391,19 +378,19 @@ export default function DebtsScreen() {
         {filtered.length === 0 ? (
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderRadius: 24,
               padding: 48,
               alignItems: "center",
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
             }}
           >
-            <HandCoins size={28} color="#D4D4D8" />
-            <Text style={{ fontSize: 14, fontWeight: "700", color: "#71717A", marginTop: 12 }}>
+            <HandCoins size={28} color={theme.textFaint} />
+            <Text style={{ fontSize: 14, fontWeight: "700", color: theme.textMuted, marginTop: 12 }}>
               No debts recorded
             </Text>
-            <Text style={{ fontSize: 12, color: "#A1A1AA", marginTop: 4 }}>
+            <Text style={{ fontSize: 12, color: theme.textFaint, marginTop: 4 }}>
               Tap + to add a debt given or taken
             </Text>
           </View>
@@ -445,11 +432,11 @@ export default function DebtsScreen() {
               >
                 <View
                   style={{
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: theme.card,
                     borderRadius: 24,
                     padding: 16,
                     borderWidth: 1,
-                    borderColor: isSettled ? "#D1FAE5" : "#EAEAE5",
+                    borderColor: isSettled ? theme.income : theme.border,
                     opacity: isSettled ? 0.75 : 1,
                   }}
                 >
@@ -472,10 +459,10 @@ export default function DebtsScreen() {
                       }
                     </View>
                     <View>
-                      <Text style={{ fontSize: 14, fontWeight: "800", color: "#121214" }}>
+                      <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text }}>
                         {debt.person_name}
                       </Text>
-                      <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
+                      <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
                         {isGiven ? "You lent" : "You borrowed"} · {formatCurrencyFromPaise(debt.amount_paise)}
                       </Text>
                     </View>
@@ -942,5 +929,6 @@ export default function DebtsScreen() {
         </KeyboardAvoidingView>
       </Modal>
     </View>
+    </SwipeTabView>
   );
 }

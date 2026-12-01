@@ -27,12 +27,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Caption, FinancialAmount } from "@/components/ui/typography";
 import { SwipeableRow } from "@/components/ui/swipeable-row";
+import { SwipeTabView } from "@/components/SwipeTabView";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useAppTheme } from "@/lib/theme";
 import { rupeesToPaise } from "@/lib/utils";
 import { Transaction } from "@/types";
 
 export default function TransactionsScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "expense" | "income" | "transfer">("all");
   const [selectedAccountFilter, setSelectedAccountFilter] = useState<string>("all");
@@ -124,14 +127,15 @@ export default function TransactionsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <SwipeTabView tabIndex={2}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Header */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 10,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -142,14 +146,14 @@ export default function TransactionsScreen() {
             style={{
               fontSize: 11,
               fontWeight: "700",
-              color: "#71717A",
+              color: theme.textMuted,
               textTransform: "uppercase",
               letterSpacing: 1,
             }}
           >
             ACTIVITY
           </Text>
-          <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
+          <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
             Transactions
           </Text>
         </View>
@@ -227,16 +231,16 @@ export default function TransactionsScreen() {
                   paddingHorizontal: 16,
                   borderRadius: 999,
                   marginRight: 8,
-                  backgroundColor: isActive ? "#FFC83B" : "#FFFFFF",
+                  backgroundColor: isActive ? theme.accent : theme.card,
                   borderWidth: 1,
-                  borderColor: isActive ? "#E8BC52" : "#EAEAE5",
+                  borderColor: isActive ? theme.accentBorder : theme.border,
                 }}
               >
                 <Text
                   style={{
                     fontSize: 12,
                     fontWeight: isActive ? "800" : "600",
-                    color: isActive ? "#121214" : "#71717A",
+                    color: isActive ? theme.accentText : theme.textMuted,
                   }}
                 >
                   {labels[id]}
@@ -294,33 +298,33 @@ export default function TransactionsScreen() {
       {/* Transaction List */}
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
         {filteredTransactions.length === 0 ? (
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderRadius: 24,
               padding: 48,
               alignItems: "center",
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               marginTop: 4,
             }}
           >
-            <Search size={28} color="#D4D4D8" />
+            <Search size={28} color={theme.textFaint} />
             <Text
               style={{
                 fontSize: 14,
                 fontWeight: "700",
-                color: "#71717A",
+                color: theme.textMuted,
                 marginTop: 12,
               }}
             >
               {searchQuery ? "No matches found" : "No transactions yet"}
             </Text>
-            <Text style={{ fontSize: 12, color: "#A1A1AA", marginTop: 4, textAlign: "center" }}>
+            <Text style={{ fontSize: 12, color: theme.textFaint, marginTop: 4, textAlign: "center" }}>
               {searchQuery
                 ? "Try a different keyword or clear the filter"
                 : "Tap + to record your first transaction"}
@@ -357,14 +361,14 @@ export default function TransactionsScreen() {
                     activeOpacity={0.85}
                     onPress={() => openEdit(tx)}
                     style={{
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: theme.card,
                       borderRadius: 24,
                       padding: 14,
                       flexDirection: "row",
                       alignItems: "center",
                       justifyContent: "space-between",
                       borderWidth: 1,
-                      borderColor: "#EAEAE5",
+                      borderColor: theme.border,
                     }}
                   >
                     {/* Left: icon + details */}
@@ -376,21 +380,21 @@ export default function TransactionsScreen() {
                           borderRadius: 16,
                           alignItems: "center",
                           justifyContent: "center",
-                          backgroundColor: isIncome ? "#E6FBF2" : isTransfer ? "#EBF4FF" : "#FEECEB",
+                          backgroundColor: isIncome ? theme.incomeBg : isTransfer ? theme.transferBg : theme.expenseBg,
                         }}
                       >
                         {isIncome ? (
-                          <ArrowDownLeft size={18} color="#10B981" />
+                          <ArrowDownLeft size={18} color={theme.income} />
                         ) : isTransfer ? (
-                          <ArrowLeftRight size={18} color="#3B82F6" />
+                          <ArrowLeftRight size={18} color={theme.transfer} />
                         ) : (
-                          <ArrowUpRight size={18} color="#EF4444" />
+                          <ArrowUpRight size={18} color={theme.expense} />
                         )}
                       </View>
 
                       <View style={{ flex: 1 }}>
                         <Text
-                          style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}
+                          style={{ fontSize: 13, fontWeight: "700", color: theme.text }}
                           numberOfLines={1}
                         >
                           {tx.description}
@@ -598,5 +602,6 @@ export default function TransactionsScreen() {
         </KeyboardAvoidingView>
       </Modal>
     </View>
+    </SwipeTabView>
   );
 }

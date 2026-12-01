@@ -42,11 +42,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Caption } from "@/components/ui/typography";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useAppTheme } from "@/lib/theme";
 import { formatCurrencyFromPaise, rupeesToPaise } from "@/lib/utils";
 import { Budget } from "@/types";
 
 export default function BudgetsScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
   const [activeTab, setActiveTab] = useState<"slices" | "reality">("slices");
 
   // Modals
@@ -190,14 +192,14 @@ export default function BudgetsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Top Header */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 10,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -210,18 +212,18 @@ export default function BudgetsScreen() {
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ArrowLeft size={18} color="#121214" />
+            <ArrowLeft size={18} color={theme.text} />
           </TouchableOpacity>
           <View>
             <Caption>TOP-DOWN BUDGETING</Caption>
-            <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
               Monthly Budget
             </Text>
           </View>

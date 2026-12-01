@@ -37,10 +37,14 @@ import {
   Repeat,
   Upload,
   KeyRound,
+  Moon,
 } from "lucide-react-native";
 import { logoutAccount, updateStoredProfile } from "@/lib/local-auth";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useThemeStore } from "@/store/useThemeStore";
+import { useAppTheme } from "@/lib/theme";
 import { Caption } from "@/components/ui/typography";
+import { SwipeTabView } from "@/components/SwipeTabView";
 import { Badge } from "@/components/ui/badge";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { useFinanceStore } from "@/store/useFinanceStore";
@@ -49,6 +53,8 @@ import { exportAndShareEncryptedBackup, pickAndDecryptBackup } from "@/lib/backu
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const authProfile = useAuthStore((s) => s.profile);
   const setAuthProfile = useAuthStore((s) => s.setProfile);
 
@@ -231,14 +237,15 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <SwipeTabView tabIndex={3}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Header */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 10,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -251,19 +258,19 @@ export default function SettingsScreen() {
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ArrowLeft size={18} color="#121214" />
+            <ArrowLeft size={18} color={theme.text} />
           </TouchableOpacity>
           <View>
             <Caption>ACCOUNT & PREFERENCES</Caption>
-            <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
-              Profile & Settings
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
+              More & Settings
             </Text>
           </View>
         </View>
@@ -271,23 +278,18 @@ export default function SettingsScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 110 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
         {/* 1. Profile Hero Card */}
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 24,
             padding: 18,
             marginBottom: 16,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: 0.04,
-            shadowRadius: 3,
-            elevation: 1,
+            borderColor: theme.border,
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -316,7 +318,7 @@ export default function SettingsScreen() {
 
               <View>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Text style={{ fontSize: 16, fontWeight: "900", color: "#121214" }}>
+                  <Text style={{ fontSize: 16, fontWeight: "900", color: theme.text }}>
                     {userName}
                   </Text>
                   <View
@@ -332,7 +334,7 @@ export default function SettingsScreen() {
                     </Text>
                   </View>
                 </View>
-                <Text style={{ fontSize: 12, color: "#71717A", marginTop: 2 }}>
+                <Text style={{ fontSize: 12, color: theme.textMuted, marginTop: 2 }}>
                   {userEmail}
                 </Text>
               </View>
@@ -348,14 +350,14 @@ export default function SettingsScreen() {
                 width: 36,
                 height: 36,
                 borderRadius: 18,
-                backgroundColor: "#F7F7F5",
+                backgroundColor: theme.cardAlt,
                 alignItems: "center",
                 justifyContent: "center",
                 borderWidth: 1,
-                borderColor: "#EAEAE5",
+                borderColor: theme.border,
               }}
             >
-              <Edit3 size={15} color="#121214" />
+              <Edit3 size={15} color={theme.text} />
             </TouchableOpacity>
           </View>
 
@@ -367,30 +369,30 @@ export default function SettingsScreen() {
               marginTop: 16,
               paddingTop: 14,
               borderTopWidth: 1,
-              borderTopColor: "#F0EFEA",
+              borderTopColor: theme.border,
             }}
           >
             <View>
-              <Text style={{ fontSize: 10, fontWeight: "800", color: "#71717A", textTransform: "uppercase" }}>
-                Total Accounts
+              <Text style={{ fontSize: 10, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase" }}>
+                Methods
               </Text>
-              <Text style={{ fontSize: 14, fontWeight: "900", color: "#121214", marginTop: 2 }}>
+              <Text style={{ fontSize: 14, fontWeight: "900", color: theme.text, marginTop: 2 }}>
                 {accounts.length}
               </Text>
             </View>
             <View>
-              <Text style={{ fontSize: 10, fontWeight: "800", color: "#71717A", textTransform: "uppercase" }}>
+              <Text style={{ fontSize: 10, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase" }}>
                 Ledger Entries
               </Text>
-              <Text style={{ fontSize: 14, fontWeight: "900", color: "#121214", marginTop: 2 }}>
+              <Text style={{ fontSize: 14, fontWeight: "900", color: theme.text, marginTop: 2 }}>
                 {transactions.length}
               </Text>
             </View>
             <View>
-              <Text style={{ fontSize: 10, fontWeight: "800", color: "#71717A", textTransform: "uppercase" }}>
+              <Text style={{ fontSize: 10, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase" }}>
                 Net Liquidity
               </Text>
-              <Text style={{ fontSize: 14, fontWeight: "900", color: "#059669", marginTop: 2 }}>
+              <Text style={{ fontSize: 14, fontWeight: "900", color: theme.income, marginTop: 2 }}>
                 {formatCurrencyFromPaise(totalPaise)}
               </Text>
             </View>
@@ -400,15 +402,53 @@ export default function SettingsScreen() {
         {/* 2. Direct Feature Links */}
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 24,
             padding: 16,
             marginBottom: 16,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
           }}
         >
           <Caption style={{ marginBottom: 10 }}>QUICK MODULES</Caption>
+
+          {/* Payment Methods Shortcut */}
+          <TouchableOpacity
+            onPress={() => router.push("/accounts")}
+            activeOpacity={0.7}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingVertical: 12,
+              borderBottomWidth: 1,
+              borderBottomColor: theme.border,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 14,
+                  backgroundColor: theme.cardAlt,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Wallet size={18} color={theme.accent} />
+              </View>
+              <View>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text }}>
+                  Payment Methods
+                </Text>
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
+                  {accounts.length} configured (Cash, UPI, Card, Wallet)
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={16} color={theme.textFaint} />
+          </TouchableOpacity>
 
           {/* Monthly Budgets Shortcut */}
           <TouchableOpacity
@@ -420,7 +460,7 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 12,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -429,7 +469,7 @@ export default function SettingsScreen() {
                   width: 38,
                   height: 38,
                   borderRadius: 14,
-                  backgroundColor: "#FEF3C7",
+                  backgroundColor: theme.isDark ? "#2E2614" : "#FEF3C7",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -437,20 +477,20 @@ export default function SettingsScreen() {
                 <PieChart size={18} color="#D97706" />
               </View>
               <View>
-                <Text style={{ fontSize: 14, fontWeight: "800", color: "#121214" }}>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text }}>
                   Monthly Budgets
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
                   Spending ceiling & category limits
                 </Text>
               </View>
             </View>
-            <ChevronRight size={16} color="#A1A1AA" />
+            <ChevronRight size={16} color={theme.textFaint} />
           </TouchableOpacity>
 
           {/* Debts / Loans Shortcut */}
           <TouchableOpacity
-            onPress={() => router.push("/debts")}
+            onPress={() => router.navigate("/(tabs)/debts")}
             activeOpacity={0.7}
             style={{
               flexDirection: "row",
@@ -458,7 +498,7 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 12,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -467,7 +507,7 @@ export default function SettingsScreen() {
                   width: 38,
                   height: 38,
                   borderRadius: 14,
-                  backgroundColor: "#FFF4D2",
+                  backgroundColor: theme.isDark ? "#2E2614" : "#FFF4D2",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -475,15 +515,15 @@ export default function SettingsScreen() {
                 <HandCoins size={18} color="#B45309" />
               </View>
               <View>
-                <Text style={{ fontSize: 14, fontWeight: "800", color: "#121214" }}>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text }}>
                   Debts & Udhar
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
                   {debts.length} active records (Lent & Borrowed)
                 </Text>
               </View>
             </View>
-            <ChevronRight size={16} color="#A1A1AA" />
+            <ChevronRight size={16} color={theme.textFaint} />
           </TouchableOpacity>
 
           {/* Subscriptions & Bills Shortcut */}
@@ -496,7 +536,7 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 12,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -505,23 +545,23 @@ export default function SettingsScreen() {
                   width: 38,
                   height: 38,
                   borderRadius: 14,
-                  backgroundColor: "#EEF2FF",
+                  backgroundColor: theme.isDark ? "#1E2238" : "#EEF2FF",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Repeat size={18} color="#4F46E5" />
+                <Repeat size={18} color={theme.isDark ? "#818CF8" : "#4F46E5"} />
               </View>
               <View>
-                <Text style={{ fontSize: 14, fontWeight: "800", color: "#121214" }}>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text }}>
                   Subscriptions & Bills
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
                   {subscriptions.length} recurring commitments
                 </Text>
               </View>
             </View>
-            <ChevronRight size={16} color="#A1A1AA" />
+            <ChevronRight size={16} color={theme.textFaint} />
           </TouchableOpacity>
 
           {/* Spend Intelligence */}
@@ -541,35 +581,35 @@ export default function SettingsScreen() {
                   width: 38,
                   height: 38,
                   borderRadius: 14,
-                  backgroundColor: "#E6FBF2",
+                  backgroundColor: theme.incomeBg,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Sparkles size={18} color="#059669" />
+                <Sparkles size={18} color={theme.income} />
               </View>
               <View>
-                <Text style={{ fontSize: 14, fontWeight: "800", color: "#121214" }}>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text }}>
                   Spend Intelligence & Analytics
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
-                  Platform breakdowns & ticket size
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
+                  Category & payment method breakdowns
                 </Text>
               </View>
             </View>
-            <ChevronRight size={16} color="#A1A1AA" />
+            <ChevronRight size={16} color={theme.textFaint} />
           </TouchableOpacity>
         </View>
 
         {/* 3. App Preferences & Security */}
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 24,
             padding: 16,
             marginBottom: 16,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
           }}
         >
           <Caption style={{ marginBottom: 10 }}>PREFERENCES & SECURITY</Caption>
@@ -581,7 +621,7 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 12,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -590,18 +630,58 @@ export default function SettingsScreen() {
                   width: 36,
                   height: 36,
                   borderRadius: 12,
-                  backgroundColor: "#F7F7F5",
+                  backgroundColor: theme.cardAlt,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Bell size={16} color="#121214" />
+                <Moon size={16} color={theme.isDark ? theme.accent : theme.text} />
               </View>
               <View>
-                <Text style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}>
+                <Text style={{ fontSize: 13, fontWeight: "700", color: theme.text }}>
+                  Dark Mode
+                </Text>
+                <Text style={{ fontSize: 11, color: theme.textMuted }}>
+                  Switch between light sand & dark theme
+                </Text>
+              </View>
+            </View>
+            <Switch
+              value={theme.isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: "#EAEAE5", true: "#FFC83B" }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingVertical: 12,
+              borderBottomWidth: 1,
+              borderBottomColor: theme.border,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: theme.cardAlt,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Bell size={16} color={theme.text} />
+              </View>
+              <View>
+                <Text style={{ fontSize: 13, fontWeight: "700", color: theme.text }}>
                   Daily Spending Check-in
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A" }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted }}>
                   Nightly reminder to log cash and UPI
                 </Text>
               </View>
@@ -609,7 +689,7 @@ export default function SettingsScreen() {
             <Switch
               value={dailyReminders}
               onValueChange={setDailyReminders}
-              trackColor={{ false: "#EAEAE5", true: "#FFC83B" }}
+              trackColor={{ false: theme.border, true: "#FFC83B" }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -628,18 +708,18 @@ export default function SettingsScreen() {
                   width: 36,
                   height: 36,
                   borderRadius: 12,
-                  backgroundColor: "#F7F7F5",
+                  backgroundColor: theme.cardAlt,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Lock size={16} color="#121214" />
+                <Lock size={16} color={theme.text} />
               </View>
               <View>
-                <Text style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}>
+                <Text style={{ fontSize: 13, fontWeight: "700", color: theme.text }}>
                   Biometric App Lock
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A" }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted }}>
                   Require fingerprint or face on launch
                 </Text>
               </View>
@@ -647,7 +727,7 @@ export default function SettingsScreen() {
             <Switch
               value={biometricEnabled}
               onValueChange={setBiometricEnabled}
-              trackColor={{ false: "#EAEAE5", true: "#FFC83B" }}
+              trackColor={{ false: theme.border, true: "#FFC83B" }}
               thumbColor="#FFFFFF"
             />
           </View>
@@ -656,12 +736,12 @@ export default function SettingsScreen() {
         {/* 4. Database & Storage Status */}
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 24,
             padding: 16,
             marginBottom: 16,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
           }}
         >
           <Caption style={{ marginBottom: 10 }}>STORAGE & DATABASE</Caption>
@@ -673,24 +753,24 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 10,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <Database size={16} color="#B45309" />
-              <Text style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: theme.text }}>
                 Active Database Engine
               </Text>
             </View>
             <View
               style={{
-                backgroundColor: "#E6FBF2",
+                backgroundColor: theme.incomeBg,
                 paddingHorizontal: 10,
                 paddingVertical: 3,
                 borderRadius: 999,
               }}
             >
-              <Text style={{ fontSize: 11, fontWeight: "800", color: "#059669" }}>
+              <Text style={{ fontSize: 11, fontWeight: "800", color: theme.income }}>
                 SQLite WAL (Offline)
               </Text>
             </View>
@@ -703,18 +783,18 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 10,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <Shield size={16} color="#121214" />
-              <Text style={{ fontSize: 13, fontWeight: "700", color: "#121214" }}>
+              <Shield size={16} color={theme.text} />
+              <Text style={{ fontSize: 13, fontWeight: "700", color: theme.text }}>
                 Zero-Knowledge Privacy
               </Text>
             </View>
             <View
               style={{
-                backgroundColor: "#FEF3C7",
+                backgroundColor: theme.isDark ? "#2E2614" : "#FEF3C7",
                 paddingHorizontal: 8,
                 paddingVertical: 3,
                 borderRadius: 999,
@@ -739,7 +819,7 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 12,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -748,23 +828,23 @@ export default function SettingsScreen() {
                   width: 32,
                   height: 32,
                   borderRadius: 10,
-                  backgroundColor: "#E6FBF2",
+                  backgroundColor: theme.incomeBg,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Lock size={15} color="#059669" />
+                <Lock size={15} color={theme.income} />
               </View>
               <View>
-                <Text style={{ fontSize: 13, fontWeight: "800", color: "#121214" }}>
+                <Text style={{ fontSize: 13, fontWeight: "800", color: theme.text }}>
                   Create Encrypted Backup
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A" }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted }}>
                   Save to Google Drive, iCloud, or Files
                 </Text>
               </View>
             </View>
-            <ChevronRight size={16} color="#A1A1AA" />
+            <ChevronRight size={16} color={theme.textFaint} />
           </TouchableOpacity>
 
           {/* 2. Restore from Backup */}
@@ -780,7 +860,7 @@ export default function SettingsScreen() {
               justifyContent: "space-between",
               paddingVertical: 12,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -789,7 +869,7 @@ export default function SettingsScreen() {
                   width: 32,
                   height: 32,
                   borderRadius: 10,
-                  backgroundColor: "#FFF4D2",
+                  backgroundColor: theme.isDark ? "#2E2614" : "#FFF4D2",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -797,15 +877,15 @@ export default function SettingsScreen() {
                 <Upload size={15} color="#B45309" />
               </View>
               <View>
-                <Text style={{ fontSize: 13, fontWeight: "800", color: "#121214" }}>
+                <Text style={{ fontSize: 13, fontWeight: "800", color: theme.text }}>
                   Restore from Backup
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A" }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted }}>
                   Restore data on any phone with your passphrase
                 </Text>
               </View>
             </View>
-            <ChevronRight size={16} color="#A1A1AA" />
+            <ChevronRight size={16} color={theme.textFaint} />
           </TouchableOpacity>
 
           {/* 3. Export Raw JSON (Audit) */}
@@ -820,42 +900,42 @@ export default function SettingsScreen() {
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <Download size={16} color="#71717A" />
+              <Download size={16} color={theme.textMuted} />
               <View>
-                <Text style={{ fontSize: 13, fontWeight: "700", color: "#71717A" }}>
+                <Text style={{ fontSize: 13, fontWeight: "700", color: theme.textMuted }}>
                   Export Raw JSON (Audit)
                 </Text>
-                <Text style={{ fontSize: 11, color: "#A1A1AA" }}>
+                <Text style={{ fontSize: 11, color: theme.textFaint }}>
                   Unencrypted developer snapshot
                 </Text>
               </View>
             </View>
-            <ChevronRight size={16} color="#A1A1AA" />
+            <ChevronRight size={16} color={theme.textFaint} />
           </TouchableOpacity>
         </View>
 
         {/* 5. App Info */}
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 22,
             padding: 16,
             marginBottom: 16,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <Text style={{ fontSize: 13, fontWeight: "800", color: "#121214" }}>
+            <Text style={{ fontSize: 13, fontWeight: "800", color: theme.text }}>
               Wage Finance
             </Text>
-            <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A" }}>
+            <Text style={{ fontSize: 11, fontWeight: "800", color: theme.textMuted }}>
               v1.0.0
             </Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}>
-            <CheckCircle size={13} color="#10B981" />
-            <Text style={{ fontSize: 11, color: "#059669", fontWeight: "700" }}>
+            <CheckCircle size={13} color={theme.income} />
+            <Text style={{ fontSize: 11, color: theme.income, fontWeight: "700" }}>
               100% On-Device Storage · Zero Telemetry
             </Text>
           </View>
@@ -1297,5 +1377,6 @@ export default function SettingsScreen() {
         </KeyboardAvoidingView>
       </Modal>
     </View>
+    </SwipeTabView>
   );
 }

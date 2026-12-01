@@ -24,6 +24,7 @@ import {
 } from "lucide-react-native";
 import { TransactionType } from "@/types";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useAppTheme } from "@/lib/theme";
 import { accountTypeToPaymentMode, rupeesToPaise } from "@/lib/utils";
 
 interface QuickLogModalProps {
@@ -49,6 +50,7 @@ export function QuickLogModal({
   const accounts = useFinanceStore((s) => s.accounts);
   const categories = useFinanceStore((s) => s.categories);
   const addTransaction = useFinanceStore((s) => s.addTransaction);
+  const theme = useAppTheme();
 
   const [type, setType] = useState<TransactionType>(initialType);
   const [amountStr, setAmountStr] = useState("");
@@ -173,11 +175,11 @@ export function QuickLogModal({
           onPress={onClose}
         />
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: theme.card }]}>
           {/* Header Row */}
           <View style={styles.headerRow}>
             {/* Compact Type Pills */}
-            <View style={styles.typeBar}>
+            <View style={[styles.typeBar, { backgroundColor: theme.cardAlt }]}>
               {(
                 [
                   { id: "expense", label: "Expense", Icon: ArrowUpRight },
@@ -223,11 +225,11 @@ export function QuickLogModal({
           {/* Amount Display + Quick Add Chips */}
           <View style={styles.amountBox}>
             <View style={styles.amountRow}>
-              <Text style={styles.rupeePrefix}>₹</Text>
+              <Text style={[styles.rupeePrefix, { color: theme.textMuted }]}>₹</Text>
               <Text
                 style={[
                   styles.amountValue,
-                  !amountStr && { color: "#A1A1AA" },
+                  { color: amountStr ? theme.text : theme.textFaint },
                 ]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
@@ -241,9 +243,9 @@ export function QuickLogModal({
                 <TouchableOpacity
                   key={val}
                   onPress={() => handleQuickAdd(val)}
-                  style={styles.presetChip}
+                  style={[styles.presetChip, { backgroundColor: theme.cardAlt, borderColor: theme.border }]}
                 >
-                  <Text style={styles.presetChipText}>+₹{val}</Text>
+                  <Text style={[styles.presetChipText, { color: theme.text }]}>+₹{val}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -290,7 +292,7 @@ export function QuickLogModal({
             <TouchableOpacity
               onPress={() => {
                 onClose();
-                router.push("/(tabs)/accounts");
+                router.push("/accounts");
               }}
               style={[styles.pill, { alignSelf: "flex-start", marginBottom: 8, backgroundColor: "#FFF4D2", borderColor: "#E8BC52" }]}
             >
@@ -393,12 +395,12 @@ export function QuickLogModal({
                       key={key}
                       onPress={() => handleKeyPress(key)}
                       activeOpacity={0.65}
-                      style={styles.numKey}
+                      style={[styles.numKey, { backgroundColor: theme.cardAlt }]}
                     >
                       {key === "back" ? (
-                        <Delete size={20} color="#121214" />
+                        <Delete size={20} color={theme.text} />
                       ) : (
-                        <Text style={styles.numKeyText}>{key}</Text>
+                        <Text style={[styles.numKeyText, { color: theme.text }]}>{key}</Text>
                       )}
                     </TouchableOpacity>
                   ))}
@@ -415,19 +417,19 @@ export function QuickLogModal({
               styles.saveBtn,
               {
                 backgroundColor:
-                  type === "income" ? "#FFC83B" : "#121214",
+                  type === "income" || theme.isDark ? theme.accent : "#121214",
               },
             ]}
           >
             <Check
               size={18}
-              color={type === "income" ? "#121214" : "#FFFFFF"}
+              color={type === "income" || theme.isDark ? "#121214" : "#FFFFFF"}
               strokeWidth={2.6}
             />
             <Text
               style={[
                 styles.saveBtnText,
-                { color: type === "income" ? "#121214" : "#FFFFFF" },
+                { color: type === "income" || theme.isDark ? "#121214" : "#FFFFFF" },
               ]}
             >
               {type === "expense"

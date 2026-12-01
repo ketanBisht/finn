@@ -1,19 +1,19 @@
 import React from "react";
 import { Text, TextProps } from "react-native";
 import { cn, formatCurrencyFromPaise } from "@/lib/utils";
+import { useAppTheme } from "@/lib/theme";
 
 interface TypographyProps extends TextProps {
   children: React.ReactNode;
   className?: string;
 }
 
-export function Heading({ children, className, ...props }: TypographyProps) {
+export function Heading({ children, className, style, ...props }: TypographyProps) {
+  const theme = useAppTheme();
   return (
     <Text
-      className={cn(
-        "text-2xl font-black text-[#121214] tracking-tight",
-        className
-      )}
+      className={cn("text-2xl font-black tracking-tight", className)}
+      style={[{ color: theme.text }, style]}
       {...props}
     >
       {children}
@@ -21,13 +21,12 @@ export function Heading({ children, className, ...props }: TypographyProps) {
   );
 }
 
-export function Subheading({ children, className, ...props }: TypographyProps) {
+export function Subheading({ children, className, style, ...props }: TypographyProps) {
+  const theme = useAppTheme();
   return (
     <Text
-      className={cn(
-        "text-lg font-bold text-[#121214]",
-        className
-      )}
+      className={cn("text-lg font-bold", className)}
+      style={[{ color: theme.text }, style]}
       {...props}
     >
       {children}
@@ -35,10 +34,12 @@ export function Subheading({ children, className, ...props }: TypographyProps) {
   );
 }
 
-export function Body({ children, className, ...props }: TypographyProps) {
+export function Body({ children, className, style, ...props }: TypographyProps) {
+  const theme = useAppTheme();
   return (
     <Text
-      className={cn("text-base text-[#52525B]", className)}
+      className={cn("text-base", className)}
+      style={[{ color: theme.textMuted }, style]}
       {...props}
     >
       {children}
@@ -46,13 +47,12 @@ export function Body({ children, className, ...props }: TypographyProps) {
   );
 }
 
-export function Caption({ children, className, ...props }: TypographyProps) {
+export function Caption({ children, className, style, ...props }: TypographyProps) {
+  const theme = useAppTheme();
   return (
     <Text
-      className={cn(
-        "text-[11px] font-bold tracking-wider uppercase text-[#71717A]",
-        className
-      )}
+      className={cn("text-[11px] font-bold tracking-wider uppercase", className)}
+      style={[{ color: theme.textMuted }, style]}
       {...props}
     >
       {children}
@@ -74,8 +74,10 @@ export function FinancialAmount({
   showDecimals = true,
   prefix,
   className,
+  style,
   ...props
 }: FinancialAmountProps) {
+  const theme = useAppTheme();
   const formatted = formatCurrencyFromPaise(Math.abs(amountPaise), {
     showDecimals,
   });
@@ -89,17 +91,17 @@ export function FinancialAmount({
       ? "-"
       : "";
 
-  const colorStyle =
+  const resolvedColor =
     type === "income"
-      ? "text-emerald-600"
+      ? theme.income
       : type === "expense"
-      ? "text-rose-600"
-      : "text-[#121214]";
+      ? theme.expense
+      : theme.text;
 
   return (
     <Text
-      className={cn("font-black text-base tracking-tight", colorStyle, className)}
-      style={[{ color: type === "income" ? "#059669" : type === "expense" ? "#E11D48" : "#121214", opacity: 1 }, props.style]}
+      className={cn("font-black text-base tracking-tight", className)}
+      style={[{ color: resolvedColor, opacity: 1 }, style]}
       {...props}
     >
       {sign}
@@ -107,5 +109,3 @@ export function FinancialAmount({
     </Text>
   );
 }
-
-

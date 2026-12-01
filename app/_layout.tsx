@@ -17,6 +17,8 @@ import { queryClient } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useThemeStore } from "@/store/useThemeStore";
+import { useAppTheme } from "@/lib/theme";
 import { WageLoadingScreen } from "@/components/ui/wage-loading-screen";
 import { migrateDbIfNeeded } from "@/lib/db";
 import { getActiveLocalSession } from "@/lib/local-auth";
@@ -51,9 +53,12 @@ function AppShell() {
   const setSession = useAuthStore((state) => state.setSession);
   const setProfile = useAuthStore((state) => state.setProfile);
   const setLoading = useAuthStore((state) => state.setLoading);
+  const hydrateTheme = useThemeStore((state) => state.hydrateTheme);
+  const theme = useAppTheme();
   const [appReady, setAppReady] = useState(false);
 
   useEffect(() => {
+    hydrateTheme();
     // Load local offline session first
     getActiveLocalSession().then((localUser) => {
       if (localUser) {
@@ -85,8 +90,8 @@ function AppShell() {
 
   return (
     <>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F7F7F5" } }}>
+      <StatusBar style={theme.isDark ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen
@@ -109,7 +114,7 @@ function AppShell() {
           }}
         />
         <Stack.Screen
-          name="debts"
+          name="accounts"
           options={{
             headerShown: false,
           }}

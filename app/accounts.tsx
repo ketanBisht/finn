@@ -28,15 +28,18 @@ import {
   Smartphone,
   TrendingUp,
   HandCoins,
+  ArrowLeft,
 } from "lucide-react-native";
 import { Input } from "@/components/ui/input";
 import { Caption, FinancialAmount } from "@/components/ui/typography";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useAppTheme } from "@/lib/theme";
 import { Account, AccountType } from "@/types";
 import { formatCurrencyFromPaise, rupeesToPaise } from "@/lib/utils";
 
 export default function AccountsScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
   const [accountModalVisible, setAccountModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [cashCounterVisible, setCashCounterVisible] = useState(false);
@@ -206,24 +209,41 @@ export default function AccountsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Top Header - Guaranteed Notch & Status Bar Clearance */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 10,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
         }}
       >
-        <View>
-          <Caption>CASH, UPI, CARDS & WALLETS</Caption>
-          <Text className="text-xl font-black text-[#121214]">
-            Payment Methods
-          </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: theme.card,
+              borderWidth: 1,
+              borderColor: theme.border,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <ArrowLeft size={18} color={theme.text} />
+          </TouchableOpacity>
+          <View>
+            <Caption>CASH, UPI, CARDS & WALLETS</Caption>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
+              Payment Methods
+            </Text>
+          </View>
         </View>
 
         <TouchableOpacity
@@ -326,10 +346,10 @@ export default function AccountsScreen() {
 
         {/* Debts & Udhar Module Banner */}
         <TouchableOpacity
-          onPress={() => router.push("/debts")}
+          onPress={() => router.navigate("/(tabs)/debts")}
           activeOpacity={0.8}
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 22,
             padding: 14,
             marginBottom: 16,
@@ -337,12 +357,7 @@ export default function AccountsScreen() {
             alignItems: "center",
             justifyContent: "space-between",
             borderWidth: 1,
-            borderColor: "#EAEAE5",
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: 0.04,
-            shadowRadius: 2,
-            elevation: 1,
+            borderColor: theme.border,
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -351,7 +366,7 @@ export default function AccountsScreen() {
                 width: 38,
                 height: 38,
                 borderRadius: 14,
-                backgroundColor: "#FFF4D2",
+                backgroundColor: theme.isDark ? "#2E2614" : "#FFF4D2",
                 alignItems: "center",
                 justifyContent: "center",
               }}
@@ -359,34 +374,34 @@ export default function AccountsScreen() {
               <HandCoins size={18} color="#B45309" />
             </View>
             <View>
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#121214" }}>
+              <Text style={{ fontSize: 13, fontWeight: "800", color: theme.text }}>
                 Debts & Udhar
               </Text>
-              <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
+              <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
                 Track money lent to friends or borrowed
               </Text>
             </View>
           </View>
           <View
             style={{
-              backgroundColor: "#F7F7F5",
+              backgroundColor: theme.cardAlt,
               paddingHorizontal: 10,
               paddingVertical: 4,
               borderRadius: 999,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
             }}
           >
-            <Text style={{ fontSize: 11, fontWeight: "800", color: "#121214" }}>
+            <Text style={{ fontSize: 11, fontWeight: "800", color: theme.text }}>
               Open →
             </Text>
           </View>
         </TouchableOpacity>
 
         {/* Accounts List */}
-        <View className="mb-4">
-          <View className="flex-row items-center justify-between mb-3 px-1">
-            <Text className="text-xs font-black text-[#121214] uppercase tracking-wider">
+        <View style={{ marginBottom: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, paddingHorizontal: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: "900", color: theme.text, textTransform: "uppercase", letterSpacing: 0.6 }}>
               Your Payment Methods ({accounts.length})
             </Text>
             <Caption>Tap any method to edit</Caption>
@@ -402,21 +417,25 @@ export default function AccountsScreen() {
                 key={acc.id}
                 onPress={() => handleOpenEdit(acc)}
                 activeOpacity={0.7}
-                className="bg-white rounded-[24px] p-4 mb-3 flex-row items-center justify-between border border-[#EAEAE5] shadow-sm"
+                style={{
+                  backgroundColor: theme.card,
+                  borderRadius: 24,
+                  padding: 16,
+                  marginBottom: 12,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                }}
               >
-                <View className="flex-row items-center gap-3 flex-1">
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
                   <View
                     style={{
                       width: 44,
                       height: 44,
                       borderRadius: 16,
-                      backgroundColor: isCash
-                        ? "#FFF4D2"
-                        : isWallet
-                        ? "#E0F2FE"
-                        : isInvest
-                        ? "#E6FBF2"
-                        : "#F7F7F5",
+                      backgroundColor: theme.cardAlt,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
@@ -424,18 +443,18 @@ export default function AccountsScreen() {
                     {getAccountIcon(acc.type)}
                   </View>
 
-                  <View className="flex-1 pr-2">
-                    <View className="flex-row items-center gap-1.5">
-                      <Text className="text-sm font-bold text-[#121214]" numberOfLines={1}>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "700", color: theme.text }} numberOfLines={1}>
                         {acc.name}
                       </Text>
                       {!acc.is_active && (
-                        <View className="bg-[#EAEAE5] px-1.5 py-0.5 rounded">
-                          <Text className="text-[9px] font-bold text-[#71717A]">Archived</Text>
+                        <View style={{ backgroundColor: theme.cardAlt, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                          <Text style={{ fontSize: 9, fontWeight: "700", color: theme.textMuted }}>Archived</Text>
                         </View>
                       )}
                     </View>
-                    <Text className="text-xs text-[#71717A] capitalize mt-0.5">
+                    <Text style={{ fontSize: 12, color: theme.textMuted, textTransform: "capitalize", marginTop: 2 }}>
                       {acc.type === "savings"
                         ? "Savings Bank"
                         : acc.type === "current"

@@ -3,13 +3,14 @@ import { Tabs } from "expo-router";
 import {
   LayoutDashboard,
   ArrowLeftRight,
-  Wallet,
+  HandCoins,
   Grid,
   Plus,
 } from "lucide-react-native";
 import { Platform, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { QuickLogModal } from "@/components/QuickLogModal";
+import { useAppTheme } from "@/lib/theme";
 
 interface TabBarProps {
   state: {
@@ -42,10 +43,12 @@ const VISIBLE_TABS: Record<
   }
 > = {
   index: { label: "Home", Icon: LayoutDashboard },
+  debts: { label: "Debts", Icon: HandCoins },
   transactions: { label: "Activity", Icon: ArrowLeftRight },
-  accounts: { label: "Methods", Icon: Wallet },
   settings: { label: "More", Icon: Grid },
 };
+
+const TAB_ORDER = ["index", "debts", "transactions", "settings"];
 
 function CleanTabBar({
   state,
@@ -55,16 +58,20 @@ function CleanTabBar({
   onOpenQuickAdd,
 }: TabBarProps & { onOpenQuickAdd: () => void }) {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
   const bottomPad =
     Platform.OS === "ios"
       ? Math.max(insets.bottom, 10)
-      : Math.max(insets.bottom, 8);
+      : Math.max(insets.bottom, 10);
 
-  const visibleRoutes = state.routes.filter((r) => VISIBLE_TABS[r.name]);
+  const visibleRoutes = TAB_ORDER.map((name) =>
+    state.routes.find((r) => r.name === name)
+  ).filter((r): r is { key: string; name: string } => Boolean(r));
+
   const leftRoutes = visibleRoutes.slice(0, 2);
   const rightRoutes = visibleRoutes.slice(2, 4);
 
-  const renderTab = (route: (typeof state.routes)[number]) => {
+  const renderTab = (route: { key: string; name: string }) => {
     const meta = VISIBLE_TABS[route.name];
     if (!meta) return null;
     const routeIndex = state.routes.findIndex((r) => r.key === route.key);
@@ -101,17 +108,18 @@ function CleanTabBar({
       >
         <View
           style={{
-            width: 36,
-            height: 28,
-            borderRadius: 14,
-            backgroundColor: focused ? "#FFC83B" : "transparent",
+            width: 46,
+            height: 30,
+            borderRadius: 15,
+            overflow: "hidden",
+            backgroundColor: focused ? theme.accent : "transparent",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
           <Icon
             size={17}
-            color={focused ? "#121214" : "#A1A1AA"}
+            color={focused ? theme.accentText : "#A1A1AA"}
             strokeWidth={focused ? 2.6 : 2}
           />
         </View>
@@ -119,7 +127,7 @@ function CleanTabBar({
           style={{
             fontSize: 10,
             fontWeight: focused ? "800" : "600",
-            color: focused ? "#FFC83B" : "#A1A1AA",
+            color: focused ? theme.accent : "#A1A1AA",
             marginTop: 2,
           }}
         >
@@ -131,51 +139,65 @@ function CleanTabBar({
 
   return (
     <View
+      pointerEvents="box-none"
       style={{
-        backgroundColor: "#121214",
-        borderTopColor: "#27272A",
-        borderTopWidth: 1,
-        paddingTop: 8,
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
         paddingBottom: bottomPad,
-        paddingHorizontal: 10,
-        flexDirection: "row",
-        alignItems: "center",
-        elevation: 14,
-        shadowColor: "#000000",
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 10,
+        paddingTop: 4,
+        backgroundColor: "transparent",
       }}
     >
-      {leftRoutes.map(renderTab)}
+      <View
+        style={{
+          backgroundColor: theme.navBg,
+          borderColor: theme.navBorder,
+          borderWidth: 1,
+          borderRadius: 30,
+          marginHorizontal: 14,
+          paddingVertical: 8,
+          paddingHorizontal: 10,
+          flexDirection: "row",
+          alignItems: "center",
+          elevation: 16,
+          shadowColor: "#000000",
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.28,
+          shadowRadius: 12,
+        }}
+      >
+        {leftRoutes.map(renderTab)}
 
-      {/* Center + Quick Log Button */}
-      <View style={{ width: 68, alignItems: "center", justifyContent: "center" }}>
-        <TouchableOpacity
-          onPress={onOpenQuickAdd}
-          activeOpacity={0.85}
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 26,
-            backgroundColor: "#FFC83B",
-            alignItems: "center",
-            justifyContent: "center",
-            marginTop: -22,
-            borderWidth: 4,
-            borderColor: "#121214",
-            shadowColor: "#FFC83B",
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.35,
-            shadowRadius: 8,
-            elevation: 8,
-          }}
-        >
-          <Plus size={24} color="#121214" strokeWidth={3} />
-        </TouchableOpacity>
+        {/* Center + Quick Log Button */}
+        <View style={{ width: 66, alignItems: "center", justifyContent: "center" }}>
+          <TouchableOpacity
+            onPress={onOpenQuickAdd}
+            activeOpacity={0.85}
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 26,
+              backgroundColor: theme.accent,
+              alignItems: "center",
+              justifyContent: "center",
+              marginTop: -24,
+              borderWidth: 4,
+              borderColor: theme.navBg,
+              shadowColor: theme.accent,
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.35,
+              shadowRadius: 8,
+              elevation: 8,
+            }}
+          >
+            <Plus size={24} color={theme.accentText} strokeWidth={3} />
+          </TouchableOpacity>
+        </View>
+
+        {rightRoutes.map(renderTab)}
       </View>
-
-      {rightRoutes.map(renderTab)}
     </View>
   );
 }
@@ -195,8 +217,8 @@ export default function TabsLayout() {
         )}
       >
         <Tabs.Screen name="index" options={{ title: "Home" }} />
+        <Tabs.Screen name="debts" options={{ title: "Debts" }} />
         <Tabs.Screen name="transactions" options={{ title: "Activity" }} />
-        <Tabs.Screen name="accounts" options={{ title: "Accounts" }} />
         <Tabs.Screen name="settings" options={{ title: "More" }} />
       </Tabs>
 

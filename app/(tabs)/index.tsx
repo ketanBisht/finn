@@ -21,18 +21,26 @@ import {
   BarChart3,
   Repeat,
   ChevronRight,
+  Moon,
+  Sun,
 } from "lucide-react-native";
 import { Caption, FinancialAmount } from "@/components/ui/typography";
 import { QuickLogModal } from "@/components/QuickLogModal";
 import { PaymentMethodsSetupModal } from "@/components/PaymentMethodsSetupModal";
+import { SwipeTabView } from "@/components/SwipeTabView";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useThemeStore } from "@/store/useThemeStore";
+import { useAppTheme } from "@/lib/theme";
 import { formatCurrencyFromPaise } from "@/lib/utils";
 import { WageLogo } from "@/components/ui/wage-logo";
 import { Transaction, TransactionType } from "@/types";
 
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
+
   const [hideBalances, setHideBalances] = useState(false);
   const [quickModalType, setQuickModalType] = useState<TransactionType | null>(null);
   const [setupDismissed, setSetupDismissed] = useState(false);
@@ -56,13 +64,11 @@ export default function DashboardScreen() {
     return sum + s.amount_paise;
   }, 0);
 
-  // Net Balance across active accounts
   const totalBalancePaise = accounts.reduce(
     (sum, acc) => sum + (acc.is_active ? acc.current_balance_paise : 0),
     0
   );
 
-  // Current Month Calculations
   const now = new Date();
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
@@ -89,7 +95,6 @@ export default function DashboardScreen() {
 
   const netSavingsPaise = Math.max(0, monthlyIncomePaise - monthlyExpensesPaise);
 
-  // Budget summary
   const monthKey = `${currentYear}-${currentMonth + 1}`;
   const totalBudgetPaise =
     overallMonthlyBudgets[monthKey] ??
@@ -103,7 +108,6 @@ export default function DashboardScreen() {
       ? Math.min(100, Math.round((monthlyExpensesPaise / totalBudgetPaise) * 100))
       : 0;
 
-  // Debts summary
   const pendingDebts = debts.filter((d) => d.status !== "settled");
   const lentTotal = pendingDebts
     .filter((d) => d.direction === "given")
@@ -121,7 +125,6 @@ export default function DashboardScreen() {
     }, 2200);
   };
 
-  // Top 4 unique recent transactions for 1-tap instant re-logging
   const quickTemplates: Transaction[] = [];
   const seenKeys = new Set<string>();
   for (const tx of transactions) {
@@ -158,8 +161,9 @@ export default function DashboardScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
-      {/* Clean Top Header */}
+    <SwipeTabView tabIndex={0}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+      {/* Top Header */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
@@ -173,10 +177,10 @@ export default function DashboardScreen() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <WageLogo size={34} />
           <View>
-            <Text style={{ fontSize: 11, fontWeight: "700", color: "#71717A", textTransform: "uppercase" }}>
+            <Text style={{ fontSize: 11, fontWeight: "700", color: theme.textMuted, textTransform: "uppercase" }}>
               {greeting}, {profile?.name ? profile.name.split(" ")[0] : "there"}
             </Text>
-            <Text style={{ fontSize: 14, fontWeight: "900", color: "#121214" }}>
+            <Text style={{ fontSize: 14, fontWeight: "900", color: theme.text }}>
               {now.toLocaleDateString("en-IN", {
                 weekday: "short",
                 day: "numeric",
@@ -188,20 +192,41 @@ export default function DashboardScreen() {
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <TouchableOpacity
+            onPress={toggleTheme}
+            activeOpacity={0.75}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              backgroundColor: theme.card,
+              borderWidth: 1,
+              borderColor: theme.border,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {theme.isDark ? (
+              <Sun size={16} color={theme.accent} />
+            ) : (
+              <Moon size={16} color={theme.text} />
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
             onPress={() => router.push("/analytics")}
             activeOpacity={0.75}
             style={{
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <BarChart3 size={16} color="#121214" />
+            <BarChart3 size={16} color={theme.text} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -211,17 +236,17 @@ export default function DashboardScreen() {
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
             {hideBalances ? (
-              <EyeOff size={16} color="#71717A" />
+              <EyeOff size={16} color={theme.textMuted} />
             ) : (
-              <Eye size={16} color="#121214" />
+              <Eye size={16} color={theme.text} />
             )}
           </TouchableOpacity>
         </View>
@@ -229,24 +254,33 @@ export default function DashboardScreen() {
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 115 }}
         showsVerticalScrollIndicator={false}
       >
         {/* 1. Hero Balance Card */}
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 28,
             padding: 20,
             marginBottom: 14,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
           }}
         >
-          <Caption className="mb-1 text-[#71717A]">TOTAL BALANCE</Caption>
+          <TouchableOpacity
+            onPress={() => router.push("/accounts")}
+            activeOpacity={0.75}
+            style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}
+          >
+            <Caption>TOTAL BALANCE</Caption>
+            <Text style={{ fontSize: 11, fontWeight: "700", color: theme.textMuted }}>
+              Methods ({accounts.length}) →
+            </Text>
+          </TouchableOpacity>
 
           {hideBalances ? (
-            <Text style={{ fontSize: 30, fontWeight: "900", color: "#121214", marginBottom: 14 }}>
+            <Text style={{ fontSize: 30, fontWeight: "900", color: theme.text, marginBottom: 14 }}>
               ₹ ••••••••
             </Text>
           ) : (
@@ -265,38 +299,38 @@ export default function DashboardScreen() {
               justifyContent: "space-between",
               paddingVertical: 10,
               paddingHorizontal: 14,
-              backgroundColor: "#F7F7F5",
+              backgroundColor: theme.cardAlt,
               borderRadius: 16,
               marginBottom: 14,
             }}
           >
             <View>
-              <Text style={{ fontSize: 10, fontWeight: "700", color: "#71717A", textTransform: "uppercase" }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: theme.textMuted, textTransform: "uppercase" }}>
                 Income
               </Text>
-              <Text style={{ fontSize: 13, fontWeight: "900", color: "#059669", marginTop: 2 }}>
+              <Text style={{ fontSize: 13, fontWeight: "900", color: theme.income, marginTop: 2 }}>
                 {hideBalances ? "₹ ••••" : `+${formatCurrencyFromPaise(monthlyIncomePaise, { showDecimals: false })}`}
               </Text>
             </View>
 
-            <View style={{ width: 1, height: 22, backgroundColor: "#EAEAE5" }} />
+            <View style={{ width: 1, height: 22, backgroundColor: theme.border }} />
 
             <View>
-              <Text style={{ fontSize: 10, fontWeight: "700", color: "#71717A", textTransform: "uppercase" }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: theme.textMuted, textTransform: "uppercase" }}>
                 Spent
               </Text>
-              <Text style={{ fontSize: 13, fontWeight: "900", color: "#121214", marginTop: 2 }}>
+              <Text style={{ fontSize: 13, fontWeight: "900", color: theme.text, marginTop: 2 }}>
                 {hideBalances ? "₹ ••••" : `-${formatCurrencyFromPaise(monthlyExpensesPaise, { showDecimals: false })}`}
               </Text>
             </View>
 
-            <View style={{ width: 1, height: 22, backgroundColor: "#EAEAE5" }} />
+            <View style={{ width: 1, height: 22, backgroundColor: theme.border }} />
 
             <View>
-              <Text style={{ fontSize: 10, fontWeight: "700", color: "#71717A", textTransform: "uppercase" }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: theme.textMuted, textTransform: "uppercase" }}>
                 Saved
               </Text>
-              <Text style={{ fontSize: 13, fontWeight: "900", color: "#D97706", marginTop: 2 }}>
+              <Text style={{ fontSize: 13, fontWeight: "900", color: theme.accent, marginTop: 2 }}>
                 {hideBalances ? "₹ ••••" : formatCurrencyFromPaise(netSavingsPaise, { showDecimals: false })}
               </Text>
             </View>
@@ -309,13 +343,15 @@ export default function DashboardScreen() {
               activeOpacity={0.85}
               style={{
                 flex: 1,
-                backgroundColor: "#121214",
+                backgroundColor: theme.isDark ? theme.cardAlt : "#121214",
                 paddingVertical: 11,
                 borderRadius: 999,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 6,
+                borderWidth: theme.isDark ? 1 : 0,
+                borderColor: theme.border,
               }}
             >
               <ArrowUpRight size={15} color="#FFFFFF" strokeWidth={2.4} />
@@ -329,7 +365,7 @@ export default function DashboardScreen() {
               activeOpacity={0.85}
               style={{
                 flex: 1,
-                backgroundColor: "#FFC83B",
+                backgroundColor: theme.accent,
                 paddingVertical: 11,
                 borderRadius: 999,
                 flexDirection: "row",
@@ -338,8 +374,8 @@ export default function DashboardScreen() {
                 gap: 6,
               }}
             >
-              <ArrowDownLeft size={15} color="#121214" strokeWidth={2.4} />
-              <Text style={{ fontSize: 13, fontWeight: "800", color: "#121214" }}>
+              <ArrowDownLeft size={15} color={theme.accentText} strokeWidth={2.4} />
+              <Text style={{ fontSize: 13, fontWeight: "800", color: theme.accentText }}>
                 Income
               </Text>
             </TouchableOpacity>
@@ -350,15 +386,15 @@ export default function DashboardScreen() {
               style={{
                 width: 42,
                 height: 42,
-                backgroundColor: "#F7F7F5",
+                backgroundColor: theme.cardAlt,
                 borderRadius: 21,
                 borderWidth: 1,
-                borderColor: "#EAEAE5",
+                borderColor: theme.border,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <ArrowLeftRight size={15} color="#121214" strokeWidth={2.2} />
+              <ArrowLeftRight size={15} color={theme.text} strokeWidth={2.2} />
             </TouchableOpacity>
           </View>
 
@@ -366,8 +402,8 @@ export default function DashboardScreen() {
           {quickTemplates.length > 0 && (
             <View style={{ marginTop: 14 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 7 }}>
-                <Zap size={11} color="#B45309" strokeWidth={2.6} />
-                <Text style={{ fontSize: 10, fontWeight: "800", color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6 }}>
+                <Zap size={11} color={theme.accent} strokeWidth={2.6} />
+                <Text style={{ fontSize: 10, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase", letterSpacing: 0.6 }}>
                   1-Tap Repeat
                 </Text>
               </View>
@@ -384,19 +420,19 @@ export default function DashboardScreen() {
                       paddingHorizontal: 11,
                       paddingVertical: 6,
                       borderRadius: 999,
-                      backgroundColor: "#F7F7F5",
+                      backgroundColor: theme.cardAlt,
                       borderWidth: 1,
-                      borderColor: "#EAEAE5",
+                      borderColor: theme.border,
                     }}
                   >
-                    <Text style={{ fontSize: 11, fontWeight: "800", color: "#121214" }} numberOfLines={1}>
+                    <Text style={{ fontSize: 11, fontWeight: "800", color: theme.text }} numberOfLines={1}>
                       {tpl.description}
                     </Text>
                     <Text
                       style={{
                         fontSize: 11,
                         fontWeight: "900",
-                        color: tpl.type === "income" ? "#059669" : "#121214",
+                        color: tpl.type === "income" ? theme.income : theme.text,
                       }}
                     >
                       {tpl.type === "income" ? "+" : ""}
@@ -410,47 +446,47 @@ export default function DashboardScreen() {
         </View>
 
         {/* 2. Glanceable 2-Column Pulse: Budgets + Debts */}
-        <View style={{ flexDirection: "row", gap: 10, marginBottom: 18 }}>
+        <View style={{ flexDirection: "row", gap: 10, marginBottom: 14 }}>
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() => router.push("/budgets")}
             style={{
               flex: 1,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderRadius: 22,
               padding: 14,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <PieChart size={14} color="#D97706" />
-                <Text style={{ fontSize: 11, fontWeight: "900", color: "#121214", textTransform: "uppercase" }}>
+                <PieChart size={14} color={theme.accent} />
+                <Text style={{ fontSize: 11, fontWeight: "900", color: theme.text, textTransform: "uppercase" }}>
                   Budget
                 </Text>
               </View>
               {totalBudgetPaise > 0 && (
-                <Text style={{ fontSize: 11, fontWeight: "900", color: budgetPct > 90 ? "#EF4444" : "#121214" }}>
+                <Text style={{ fontSize: 11, fontWeight: "900", color: budgetPct > 90 ? theme.expense : theme.text }}>
                   {budgetPct}%
                 </Text>
               )}
             </View>
             {totalBudgetPaise > 0 ? (
               <>
-                <Text style={{ fontSize: 15, fontWeight: "900", color: "#121214" }}>
+                <Text style={{ fontSize: 15, fontWeight: "900", color: theme.text }}>
                   {hideBalances ? "₹ ••••" : formatCurrencyFromPaise(remainingBudgetPaise, { showDecimals: false })}
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 2 }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>
                   left this month
                 </Text>
               </>
             ) : (
               <>
-                <Text style={{ fontSize: 13, fontWeight: "800", color: "#121214" }}>
+                <Text style={{ fontSize: 13, fontWeight: "800", color: theme.text }}>
                   Set Ceiling
                 </Text>
-                <Text style={{ fontSize: 11, color: "#71717A", marginTop: 2 }}>
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>
                   Tap to plan →
                 </Text>
               </>
@@ -459,31 +495,31 @@ export default function DashboardScreen() {
 
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={() => router.push("/debts")}
+            onPress={() => router.navigate("/(tabs)/debts")}
             style={{
               flex: 1,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderRadius: 22,
               padding: 14,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <HandCoins size={14} color="#B45309" />
-                <Text style={{ fontSize: 11, fontWeight: "900", color: "#121214", textTransform: "uppercase" }}>
+                <HandCoins size={14} color={theme.accent} />
+                <Text style={{ fontSize: 11, fontWeight: "900", color: theme.text, textTransform: "uppercase" }}>
                   Debts
                 </Text>
               </View>
-              <Text style={{ fontSize: 10, fontWeight: "700", color: "#71717A" }}>
+              <Text style={{ fontSize: 10, fontWeight: "700", color: theme.textMuted }}>
                 {pendingDebts.length} open
               </Text>
             </View>
-            <Text style={{ fontSize: 13, fontWeight: "900", color: "#059669" }} numberOfLines={1}>
+            <Text style={{ fontSize: 13, fontWeight: "900", color: theme.income }} numberOfLines={1}>
               +{hideBalances ? "••••" : formatCurrencyFromPaise(lentTotal, { showDecimals: false })} lent
             </Text>
-            <Text style={{ fontSize: 12, fontWeight: "800", color: "#DC2626", marginTop: 2 }} numberOfLines={1}>
+            <Text style={{ fontSize: 12, fontWeight: "800", color: theme.expense, marginTop: 2 }} numberOfLines={1}>
               -{hideBalances ? "••••" : formatCurrencyFromPaise(borrowedTotal, { showDecimals: false })} owed
             </Text>
           </TouchableOpacity>
@@ -494,13 +530,13 @@ export default function DashboardScreen() {
           activeOpacity={0.85}
           onPress={() => router.push("/subscriptions")}
           style={{
-            backgroundColor: "#FFFFFF",
-            borderRadius: 18,
+            backgroundColor: theme.card,
+            borderRadius: 20,
             paddingHorizontal: 14,
             paddingVertical: 12,
             marginBottom: 18,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
@@ -512,18 +548,18 @@ export default function DashboardScreen() {
                 width: 32,
                 height: 32,
                 borderRadius: 10,
-                backgroundColor: "#EEF2FF",
+                backgroundColor: theme.isDark ? "#1E2238" : "#EEF2FF",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Repeat size={15} color="#4F46E5" />
+              <Repeat size={15} color={theme.isDark ? "#818CF8" : "#4F46E5"} />
             </View>
             <View>
-              <Text style={{ fontSize: 12, fontWeight: "800", color: "#121214" }}>
+              <Text style={{ fontSize: 12, fontWeight: "800", color: theme.text }}>
                 Subscriptions & Bills
               </Text>
-              <Text style={{ fontSize: 11, color: "#71717A" }}>
+              <Text style={{ fontSize: 11, color: theme.textMuted }}>
                 {activeSubs.length} active ·{" "}
                 {hideBalances
                   ? "₹ ••••"
@@ -531,17 +567,17 @@ export default function DashboardScreen() {
               </Text>
             </View>
           </View>
-          <ChevronRight size={16} color="#A1A1AA" />
+          <ChevronRight size={16} color={theme.textFaint} />
         </TouchableOpacity>
 
         {/* 3. Recent Activity */}
         <View>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10, paddingHorizontal: 2 }}>
-            <Text style={{ fontSize: 12, fontWeight: "900", color: "#121214", textTransform: "uppercase", letterSpacing: 0.5 }}>
+            <Text style={{ fontSize: 12, fontWeight: "900", color: theme.text, textTransform: "uppercase", letterSpacing: 0.5 }}>
               Recent Activity
             </Text>
             <TouchableOpacity onPress={() => router.push("/(tabs)/transactions")}>
-              <Text style={{ fontSize: 12, fontWeight: "700", color: "#71717A" }}>
+              <Text style={{ fontSize: 12, fontWeight: "700", color: theme.textMuted }}>
                 See All →
               </Text>
             </TouchableOpacity>
@@ -552,15 +588,15 @@ export default function DashboardScreen() {
               onPress={() => setQuickModalType("expense")}
               activeOpacity={0.8}
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: theme.card,
                 borderRadius: 22,
                 alignItems: "center",
                 paddingVertical: 28,
                 borderWidth: 1,
-                borderColor: "#EAEAE5",
+                borderColor: theme.border,
               }}
             >
-              <Receipt size={22} color="#A1A1AA" />
+              <Receipt size={22} color={theme.textFaint} />
               <Caption className="text-center mt-2">Tap + below to log your first expense</Caption>
             </TouchableOpacity>
           ) : (
@@ -573,7 +609,7 @@ export default function DashboardScreen() {
                   activeOpacity={0.8}
                   onPress={() => router.push("/(tabs)/transactions")}
                   style={{
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: theme.card,
                     borderRadius: 18,
                     padding: 13,
                     marginBottom: 8,
@@ -581,7 +617,7 @@ export default function DashboardScreen() {
                     alignItems: "center",
                     justifyContent: "space-between",
                     borderWidth: 1,
-                    borderColor: "#EAEAE5",
+                    borderColor: theme.border,
                   }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 11, flex: 1 }}>
@@ -593,26 +629,26 @@ export default function DashboardScreen() {
                         alignItems: "center",
                         justifyContent: "center",
                         backgroundColor: isIncome
-                          ? "#E6FBF2"
+                          ? theme.incomeBg
                           : isTransfer
-                          ? "#EBF4FF"
-                          : "#FEECEB",
+                          ? theme.transferBg
+                          : theme.expenseBg,
                       }}
                     >
                       {isIncome ? (
-                        <ArrowDownLeft size={16} color="#10B981" strokeWidth={2.4} />
+                        <ArrowDownLeft size={16} color={theme.income} strokeWidth={2.4} />
                       ) : isTransfer ? (
-                        <ArrowLeftRight size={16} color="#3B82F6" strokeWidth={2.4} />
+                        <ArrowLeftRight size={16} color={theme.transfer} strokeWidth={2.4} />
                       ) : (
-                        <ArrowUpRight size={16} color="#EF4444" strokeWidth={2.4} />
+                        <ArrowUpRight size={16} color={theme.expense} strokeWidth={2.4} />
                       )}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 13, fontWeight: "700", color: "#121214" }} numberOfLines={1}>
+                      <Text style={{ fontSize: 13, fontWeight: "700", color: theme.text }} numberOfLines={1}>
                         {tx.description}
                       </Text>
-                      <Text style={{ fontSize: 11, color: "#71717A", marginTop: 1 }}>
-                        {tx.account?.name || "Account"} •{" "}
+                      <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
+                        {tx.account?.name || "Method"} •{" "}
                         {new Date(tx.transaction_date).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "short",
@@ -654,9 +690,11 @@ export default function DashboardScreen() {
           pointerEvents="none"
           style={{
             position: "absolute",
-            bottom: 20,
+            bottom: 105,
             alignSelf: "center",
-            backgroundColor: "#121214",
+            backgroundColor: theme.navBg,
+            borderWidth: 1,
+            borderColor: theme.navBorder,
             paddingHorizontal: 18,
             paddingVertical: 10,
             borderRadius: 999,
@@ -667,11 +705,12 @@ export default function DashboardScreen() {
             elevation: 6,
           }}
         >
-          <Text style={{ fontSize: 12, fontWeight: "800", color: "#FFC83B" }}>
+          <Text style={{ fontSize: 12, fontWeight: "800", color: theme.accent }}>
             ✓ {toastMessage}
           </Text>
         </View>
       )}
     </View>
+    </SwipeTabView>
   );
 }

@@ -5,61 +5,92 @@ import { router } from "expo-router";
 import { Input } from "@/components/ui/input";
 import { Caption } from "@/components/ui/typography";
 import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react-native";
+import { useAppTheme } from "@/lib/theme";
 
 export default function ForgotPasswordScreen() {
+  const theme = useAppTheme();
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F7F5]">
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingHorizontal: 24 }}
         keyboardShouldPersistTaps="handled"
       >
         <TouchableOpacity
           onPress={() => router.back()}
-          className="flex-row items-center gap-2 mb-6"
+          style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 24 }}
         >
-          <View className="w-8 h-8 rounded-full bg-white border border-[#EAEAE5] items-center justify-center">
-            <ArrowLeft size={16} color="#121214" />
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              backgroundColor: theme.card,
+              borderWidth: 1,
+              borderColor: theme.border,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <ArrowLeft size={16} color={theme.text} />
           </View>
-          <Text className="text-sm text-[#121214] font-bold">Back</Text>
+          <Text style={{ fontSize: 14, color: theme.text, fontWeight: "700" }}>Back</Text>
         </TouchableOpacity>
 
-        <View className="mb-8">
+        <View style={{ marginBottom: 28 }}>
           <Caption>PASSWORD RECOVERY</Caption>
-          <Text className="text-3xl font-black text-[#121214] mt-1">
+          <Text style={{ fontSize: 28, fontWeight: "900", color: theme.text, marginTop: 4 }}>
             Reset Password
           </Text>
-          <Text className="text-sm font-bold text-[#71717A] mt-2">
+          <Text style={{ fontSize: 13, fontWeight: "600", color: theme.textMuted, marginTop: 8 }}>
             Enter your email and we will send you a password reset link.
           </Text>
         </View>
 
-        <View className="bg-white rounded-[28px] p-6 mb-6 border border-[#EAEAE5] shadow-sm">
+        <View
+          style={{
+            backgroundColor: theme.card,
+            borderRadius: 28,
+            padding: 22,
+            marginBottom: 24,
+            borderWidth: 1,
+            borderColor: theme.border,
+          }}
+        >
           {sent ? (
-            <View className="items-center py-4">
-              <View className="w-12 h-12 rounded-full bg-[#E6FBF2] items-center justify-center mb-3">
-                <CheckCircle2 size={24} color="#10B981" />
+            <View style={{ alignItems: "center", paddingVertical: 16 }}>
+              <View
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 24,
+                  backgroundColor: theme.incomeBg,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 12,
+                }}
+              >
+                <CheckCircle2 size={24} color={theme.income} />
               </View>
-              <Text className="text-base font-black text-[#121214] text-center">
+              <Text style={{ fontSize: 16, fontWeight: "900", color: theme.text, textAlign: "center" }}>
                 Reset Link Sent!
               </Text>
-              <Text className="text-xs text-[#71717A] text-center mt-1 mb-4">
+              <Text style={{ fontSize: 12, color: theme.textMuted, textAlign: "center", marginTop: 4, marginBottom: 16 }}>
                 Check your inbox at {email} for instructions to reset your password.
               </Text>
               <TouchableOpacity
                 onPress={() => router.replace("/(auth)/login")}
                 style={{
-                  backgroundColor: "#121214",
+                  backgroundColor: theme.primaryBtn,
                   paddingVertical: 12,
                   paddingHorizontal: 24,
                   borderRadius: 9999,
                 }}
               >
-                <Text style={{ fontSize: 13, fontWeight: "900", color: "#FFFFFF" }}>
+                <Text style={{ fontSize: 13, fontWeight: "900", color: theme.primaryBtnText }}>
                   Return to Login
                 </Text>
               </TouchableOpacity>
@@ -73,13 +104,13 @@ export default function ForgotPasswordScreen() {
                 autoCapitalize="none"
                 value={email}
                 onChangeText={setEmail}
-                leftElement={<Mail size={18} color="#71717A" />}
+                leftElement={<Mail size={18} color={theme.textMuted} />}
               />
 
               <TouchableOpacity
                 onPress={() => setSent(true)}
                 style={{
-                  backgroundColor: "#121214",
+                  backgroundColor: theme.primaryBtn,
                   paddingVertical: 14,
                   borderRadius: 9999,
                   alignItems: "center",
@@ -87,7 +118,7 @@ export default function ForgotPasswordScreen() {
                   marginTop: 4,
                 }}
               >
-                <Text style={{ fontSize: 14, fontWeight: "900", color: "#FFFFFF" }}>
+                <Text style={{ fontSize: 14, fontWeight: "900", color: theme.primaryBtnText }}>
                   Send Reset Link
                 </Text>
               </TouchableOpacity>
