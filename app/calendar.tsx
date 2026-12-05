@@ -19,12 +19,14 @@ import {
 } from "lucide-react-native";
 import { Caption, FinancialAmount } from "@/components/ui/typography";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { useAppTheme } from "@/lib/theme";
 import { formatCurrencyFromPaise, formatLocalDate } from "@/lib/utils";
 
 const DAYS_OF_WEEK = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
 export default function CalendarScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
@@ -120,14 +122,14 @@ export default function CalendarScreen() {
   });
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Header */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 10,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -135,23 +137,23 @@ export default function CalendarScreen() {
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <TouchableOpacity
-            onPress={() => router.push("/(tabs)/transactions")}
+            onPress={() => router.back()}
             style={{
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ArrowLeft size={18} color="#121214" />
+            <ArrowLeft size={18} color={theme.text} />
           </TouchableOpacity>
           <View>
             <Caption>CALENDAR AUDIT</Caption>
-            <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
               Daily Activity
             </Text>
           </View>
@@ -184,11 +186,11 @@ export default function CalendarScreen() {
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 22,
             padding: 10,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
             marginBottom: 14,
           }}
         >
@@ -198,15 +200,15 @@ export default function CalendarScreen() {
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#F7F7F5",
+              backgroundColor: theme.cardAlt,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ChevronLeft size={18} color="#121214" strokeWidth={2.5} />
+            <ChevronLeft size={18} color={theme.text} strokeWidth={2.5} />
           </TouchableOpacity>
 
-          <Text style={{ fontSize: 15, fontWeight: "900", color: "#121214" }}>
+          <Text style={{ fontSize: 15, fontWeight: "900", color: theme.text }}>
             {monthName}
           </Text>
 
@@ -216,12 +218,12 @@ export default function CalendarScreen() {
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#F7F7F5",
+              backgroundColor: theme.cardAlt,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ChevronRight size={18} color="#121214" strokeWidth={2.5} />
+            <ChevronRight size={18} color={theme.text} strokeWidth={2.5} />
           </TouchableOpacity>
         </View>
 
@@ -231,35 +233,35 @@ export default function CalendarScreen() {
             {
               label: "SPENT",
               value: formatCurrencyFromPaise(monthlyStats.expenseTotal),
-              color: "#EF4444",
+              color: theme.expense,
             },
             {
               label: "EARNED",
               value: formatCurrencyFromPaise(monthlyStats.incomeTotal),
-              color: "#10B981",
+              color: theme.income,
             },
             {
               label: "DAILY AVG",
               value: formatCurrencyFromPaise(monthlyStats.dailyAveragePaise),
-              color: "#121214",
+              color: theme.text,
             },
           ].map((item) => (
             <View
               key={item.label}
               style={{
                 flex: 1,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: theme.card,
                 borderRadius: 20,
                 padding: 14,
                 borderWidth: 1,
-                borderColor: "#EAEAE5",
+                borderColor: theme.border,
               }}
             >
               <Text
                 style={{
                   fontSize: 10,
                   fontWeight: "800",
-                  color: "#71717A",
+                  color: theme.textMuted,
                   textTransform: "uppercase",
                   letterSpacing: 0.5,
                 }}
@@ -283,12 +285,12 @@ export default function CalendarScreen() {
         {/* Calendar Grid */}
         <View
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 28,
             padding: 16,
             marginBottom: 16,
             borderWidth: 1,
-            borderColor: "#EAEAE5",
+            borderColor: theme.border,
           }}
         >
           {/* Day headers */}
@@ -299,7 +301,7 @@ export default function CalendarScreen() {
               marginBottom: 8,
               paddingBottom: 8,
               borderBottomWidth: 1,
-              borderBottomColor: "#F0EFEA",
+              borderBottomColor: theme.border,
             }}
           >
             {DAYS_OF_WEEK.map((d) => (
@@ -308,7 +310,7 @@ export default function CalendarScreen() {
                   style={{
                     fontSize: 11,
                     fontWeight: "800",
-                    color: "#A1A1AA",
+                    color: theme.textFaint,
                     textTransform: "uppercase",
                   }}
                 >
@@ -347,9 +349,9 @@ export default function CalendarScreen() {
                       justifyContent: "center",
                       borderRadius: 14,
                       backgroundColor: selected
-                        ? "#FFC83B"
+                        ? theme.accent
                         : today
-                        ? "#F0EFEA"
+                        ? theme.cardAlt
                         : "transparent",
                     }}
                   >
@@ -357,7 +359,7 @@ export default function CalendarScreen() {
                       style={{
                         fontSize: 13,
                         fontWeight: selected ? "900" : today ? "800" : "500",
-                        color: selected ? "#121214" : today ? "#121214" : "#52525B",
+                        color: selected ? theme.accentText : today ? theme.text : theme.textMuted,
                       }}
                     >
                       {dayNum}
@@ -406,7 +408,7 @@ export default function CalendarScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "800",
-                color: "#121214",
+                color: theme.text,
                 textTransform: "uppercase",
                 letterSpacing: 0.6,
               }}
@@ -435,28 +437,28 @@ export default function CalendarScreen() {
           {selectedDayData.transactions.length === 0 ? (
             <View
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: theme.card,
                 borderRadius: 24,
                 padding: 32,
                 alignItems: "center",
                 borderWidth: 1,
-                borderColor: "#EAEAE5",
+                borderColor: theme.border,
               }}
             >
-              <Text style={{ fontSize: 13, fontWeight: "600", color: "#A1A1AA" }}>
+              <Text style={{ fontSize: 13, fontWeight: "600", color: theme.textFaint }}>
                 No transactions on this date
               </Text>
               <TouchableOpacity
                 onPress={() => router.push("/transaction/new")}
                 style={{
                   marginTop: 12,
-                  backgroundColor: "#121214",
+                  backgroundColor: theme.primaryBtn,
                   paddingHorizontal: 16,
                   paddingVertical: 8,
                   borderRadius: 999,
                 }}
               >
-                <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "700" }}>
+                <Text style={{ color: theme.primaryBtnText, fontSize: 12, fontWeight: "700" }}>
                   + Record for Today
                 </Text>
               </TouchableOpacity>
@@ -470,7 +472,7 @@ export default function CalendarScreen() {
                 <View
                   key={tx.id}
                   style={{
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: theme.card,
                     borderRadius: 20,
                     padding: 14,
                     marginBottom: 10,
@@ -478,7 +480,7 @@ export default function CalendarScreen() {
                     alignItems: "center",
                     justifyContent: "space-between",
                     borderWidth: 1,
-                    borderColor: "#EAEAE5",
+                    borderColor: theme.border,
                   }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>

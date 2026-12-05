@@ -74,7 +74,7 @@ export default function DashboardScreen() {
   const currentYear = now.getFullYear();
 
   const greeting =
-    now.getHours() < 12
+    now.getHours() < 12 
       ? "Good morning"
       : now.getHours() < 17
       ? "Good afternoon"

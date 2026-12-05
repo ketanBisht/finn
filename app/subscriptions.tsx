@@ -31,6 +31,7 @@ import {
   Check,
 } from "lucide-react-native";
 import { useFinanceStore } from "@/store/useFinanceStore";
+import { AppColors, useAppTheme } from "@/lib/theme";
 import { accountTypeToPaymentMode, formatCurrencyFromPaise, rupeesToPaise, daysUntil } from "@/lib/utils";
 import { Subscription, SubscriptionBillingCycle, SubscriptionStatus } from "@/types";
 
@@ -79,6 +80,8 @@ function daysLabel(days: number): string {
 
 export default function SubscriptionsScreen() {
   const insets = useSafeAreaInsets();
+  const theme = useAppTheme();
+  const styles = useSubStyles();
   const {
     subscriptions,
     accounts,
@@ -219,14 +222,14 @@ export default function SubscriptionsScreen() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }}>
       {/* Top Header */}
       <View
         style={{
           paddingTop: Math.max(insets.top, Platform.OS === "android" ? 44 : 20),
           paddingHorizontal: 20,
           paddingBottom: 12,
-          backgroundColor: "#F7F7F5",
+          backgroundColor: theme.bg,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
@@ -239,20 +242,20 @@ export default function SubscriptionsScreen() {
               width: 36,
               height: 36,
               borderRadius: 18,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderWidth: 1,
-              borderColor: "#EAEAE5",
+              borderColor: theme.border,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <ArrowLeft size={18} color="#121214" />
+            <ArrowLeft size={18} color={theme.text} />
           </TouchableOpacity>
           <View>
-            <Text style={{ fontSize: 10, fontWeight: "700", color: "#A1A1AA", letterSpacing: 1.2, textTransform: "uppercase" }}>
+            <Text style={{ fontSize: 10, fontWeight: "700", color: theme.textMuted, letterSpacing: 1.2, textTransform: "uppercase" }}>
               RECURRING OBLIGATIONS
             </Text>
-            <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214" }}>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
               Subscriptions & Bills
             </Text>
           </View>
@@ -381,7 +384,7 @@ export default function SubscriptionsScreen() {
       {/* ── Fully Customizable Add / Edit Modal ── */}
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
-          <SafeAreaView style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }}>
             {/* Modal Header */}
             <View style={styles.modalHeader}>
               <TouchableOpacity onPress={() => setShowModal(false)} style={styles.modalActionBtn}>
@@ -566,7 +569,13 @@ export default function SubscriptionsScreen() {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
+function useSubStyles() {
+  const theme = useAppTheme();
+  return useMemo(() => createStyles(theme), [theme]);
+}
+
 function UpcomingCard({ sub, onEdit }: { sub: Subscription; onEdit: () => void }) {
+  const styles = useSubStyles();
   const days = daysUntil(sub.next_billing_date);
   const urgent = days <= 2;
   return (
@@ -606,6 +615,7 @@ function SubCard({
   onDelete: () => void;
   onToggle: (s: SubscriptionStatus) => void;
 }) {
+  const styles = useSubStyles();
   const cfg = STATUS_CONFIG[sub.status];
   const days = daysUntil(sub.next_billing_date);
 
@@ -674,6 +684,7 @@ function SubCard({
 }
 
 function EmptyState({ onAdd }: { onAdd: () => void }) {
+  const styles = useSubStyles();
   return (
     <View style={styles.emptyCard}>
       <RefreshCw size={30} color="#D4D4D8" strokeWidth={1.6} />
@@ -691,22 +702,23 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const createStyles = (theme: AppColors) =>
+  StyleSheet.create({
   summaryRow: { flexDirection: "row", gap: 10, marginBottom: 18, marginTop: 4 },
   summaryCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.card,
     borderRadius: 18,
     padding: 14,
     borderWidth: 1,
-    borderColor: "#EAEAE5",
+    borderColor: theme.border,
   },
-  summaryLabel: { fontSize: 10, fontWeight: "700", color: "#A1A1AA", marginBottom: 6, textTransform: "uppercase" },
-  summaryValue: { fontSize: 17, fontWeight: "900", color: "#121214" },
+  summaryLabel: { fontSize: 10, fontWeight: "700", color: theme.textFaint, marginBottom: 6, textTransform: "uppercase" },
+  summaryValue: { fontSize: 17, fontWeight: "900", color: theme.text },
   section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 12, fontWeight: "800", color: "#71717A", textTransform: "uppercase", letterSpacing: 0.6 },
+  sectionTitle: { fontSize: 12, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase", letterSpacing: 0.6 },
   collapsibleHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
   upcomingCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.card,
     borderRadius: 16,
     padding: 14,
     flexDirection: "row",
@@ -714,50 +726,50 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 8,
     borderWidth: 1,
-    borderColor: "#EAEAE5",
+    borderColor: theme.border,
   },
   upcomingBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
   upcomingBadgeText: { fontSize: 10, fontWeight: "800" },
-  upcomingAmount: { fontSize: 15, fontWeight: "900", color: "#121214" },
+  upcomingAmount: { fontSize: 15, fontWeight: "900", color: theme.text },
   subCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.card,
     borderRadius: 18,
     padding: 16,
     flexDirection: "row",
     alignItems: "flex-start",
     marginTop: 10,
     borderWidth: 1,
-    borderColor: "#EAEAE5",
+    borderColor: theme.border,
   },
-  subName: { fontSize: 15, fontWeight: "800", color: "#121214" },
-  subCycle: { fontSize: 11, color: "#71717A", marginTop: 2 },
-  subMeta: { fontSize: 12, color: "#71717A", marginTop: 2, fontWeight: "500" },
-  subNotes: { fontSize: 11, color: "#A1A1AA", marginTop: 4, fontStyle: "italic" },
-  subAmount: { fontSize: 16, fontWeight: "900", color: "#121214" },
+  subName: { fontSize: 15, fontWeight: "800", color: theme.text },
+  subCycle: { fontSize: 11, color: theme.textMuted, marginTop: 2 },
+  subMeta: { fontSize: 12, color: theme.textMuted, marginTop: 2, fontWeight: "500" },
+  subNotes: { fontSize: 11, color: theme.textFaint, marginTop: 4, fontStyle: "italic" },
+  subAmount: { fontSize: 16, fontWeight: "900", color: theme.text },
   statusBadge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
   statusText: { fontSize: 10, fontWeight: "800" },
   iconBtn: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#F7F7F5",
+    backgroundColor: theme.cardAlt,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#EAEAE5",
+    borderColor: theme.border,
   },
   emptyCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.card,
     borderRadius: 22,
     padding: 32,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#EAEAE5",
+    borderColor: theme.border,
     gap: 10,
     marginTop: 6,
   },
-  emptyTitle: { fontSize: 15, fontWeight: "800", color: "#121214", marginTop: 4 },
-  emptyText: { fontSize: 13, color: "#71717A", textAlign: "center", lineHeight: 19 },
+  emptyTitle: { fontSize: 15, fontWeight: "800", color: theme.text, marginTop: 4 },
+  emptyText: { fontSize: 13, color: theme.textMuted, textAlign: "center", lineHeight: 19 },
   emptyBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -776,24 +788,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderColor: "#EAEAE5",
-    backgroundColor: "#FFFFFF",
+    borderColor: theme.border,
+    backgroundColor: theme.card,
   },
   modalActionBtn: { padding: 4 },
-  modalCancel: { fontSize: 15, color: "#71717A", fontWeight: "600" },
-  modalTitle: { fontSize: 16, fontWeight: "900", color: "#121214" },
-  modalSave: { fontSize: 15, color: "#B45309", fontWeight: "800" },
+  modalCancel: { fontSize: 15, color: theme.textMuted, fontWeight: "600" },
+  modalTitle: { fontSize: 16, fontWeight: "900", color: theme.text },
+  modalSave: { fontSize: 15, color: theme.accent, fontWeight: "800" },
   field: { marginBottom: 16 },
-  fieldLabel: { fontSize: 11, fontWeight: "800", color: "#71717A", marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 },
+  fieldLabel: { fontSize: 11, fontWeight: "800", color: theme.textMuted, marginBottom: 8, textTransform: "uppercase", letterSpacing: 0.5 },
   input: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: theme.card,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#EAEAE5",
+    borderColor: theme.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    color: "#121214",
+    color: theme.text,
   },
   pillRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   pill: {
@@ -801,22 +813,22 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#EAEAE5",
-    backgroundColor: "#FFFFFF",
+    borderColor: theme.border,
+    backgroundColor: theme.card,
   },
   pillActive: { backgroundColor: "#FFC83B", borderColor: "#FFC83B" },
-  pillText: { fontSize: 13, fontWeight: "600", color: "#71717A" },
+  pillText: { fontSize: 13, fontWeight: "600", color: theme.textMuted },
   pillTextActive: { color: "#121214", fontWeight: "800" },
   quickChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#EAEAE5",
-    backgroundColor: "#FFFFFF",
+    borderColor: theme.border,
+    backgroundColor: theme.card,
     marginRight: 8,
   },
   quickChipActive: { backgroundColor: "#FFC83B", borderColor: "#FFC83B" },
-  quickChipText: { fontSize: 12, fontWeight: "600", color: "#71717A" },
+  quickChipText: { fontSize: 12, fontWeight: "600", color: theme.textMuted },
   quickChipTextActive: { color: "#121214", fontWeight: "800" },
 });

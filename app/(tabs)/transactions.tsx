@@ -524,7 +524,7 @@ export default function TransactionsScreen() {
           <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}>
             <View
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: theme.card,
                 borderTopLeftRadius: 32,
                 borderTopRightRadius: 32,
                 padding: 24,
@@ -534,16 +534,16 @@ export default function TransactionsScreen() {
             >
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
                 <View>
-                  <Text style={{ fontSize: 18, fontWeight: "900", color: "#121214" }}>
+                  <Text style={{ fontSize: 18, fontWeight: "900", color: theme.text }}>
                     Edit Transaction
                   </Text>
                   <Caption>Update description, amount or notes</Caption>
                 </View>
                 <TouchableOpacity
                   onPress={() => setEditingTx(null)}
-                  style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#F7F7F5", alignItems: "center", justifyContent: "center" }}
+                  style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.cardAlt, alignItems: "center", justifyContent: "center" }}
                 >
-                  <X size={16} color="#121214" />
+                  <X size={16} color={theme.text} />
                 </TouchableOpacity>
               </View>
 
@@ -585,14 +585,14 @@ export default function TransactionsScreen() {
                 <TouchableOpacity
                   onPress={handleSaveEdit}
                   style={{
-                    backgroundColor: "#121214",
+                    backgroundColor: theme.primaryBtn,
                     paddingVertical: 14,
                     borderRadius: 999,
                     alignItems: "center",
                     marginBottom: 8,
                   }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: "800", color: "#FFFFFF" }}>
+                  <Text style={{ fontSize: 14, fontWeight: "800", color: theme.primaryBtnText }}>
                     Update Transaction
                   </Text>
                 </TouchableOpacity>

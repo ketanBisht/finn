@@ -41,6 +41,7 @@ export default function DebtsScreen() {
   const [tab, setTab] = useState<"all" | "given" | "taken">("all");
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [editingDebt, setEditingDebt] = useState<Debt | null>(null);
+  const [addMoreDebt, setAddMoreDebt] = useState<Debt | null>(null);
   const [settleModalVisible, setSettleModalVisible] = useState<string | null>(null);
   const [settleAmountStr, setSettleAmountStr] = useState("");
 
@@ -76,6 +77,7 @@ export default function DebtsScreen() {
 
   const resetForm = () => {
     setEditingDebt(null);
+    setAddMoreDebt(null);
     setPersonName("");
     setAmountStr("");
     setDueDate("");
@@ -89,7 +91,20 @@ export default function DebtsScreen() {
     setAddModalVisible(true);
   };
 
+  const openAddMore = (debt: Debt) => {
+    setEditingDebt(null);
+    setAddMoreDebt(debt);
+    setPersonName(debt.person_name);
+    setAmountStr("");
+    setDirection(debt.direction);
+    setDueDate(debt.due_date ?? "");
+    setNotes("");
+    setSelectedAccountId(debt.account_id ?? accounts[0]?.id ?? "");
+    setAddModalVisible(true);
+  };
+
   const openEdit = (debt: Debt) => {
+    setAddMoreDebt(null);
     setEditingDebt(debt);
     setPersonName(debt.person_name);
     setAmountStr(String(debt.amount_paise / 100));
@@ -110,7 +125,35 @@ export default function DebtsScreen() {
       Alert.alert("Required", "Please enter an amount greater than 0.");
       return;
     }
-    if (editingDebt) {
+    if (addMoreDebt) {
+      const nextTotal = addMoreDebt.amount_paise + paise;
+      const nextStatus = addMoreDebt.settled_paise > 0 ? "partially_settled" : "pending";
+      updateDebt(addMoreDebt.id, {
+        amount_paise: nextTotal,
+        status: nextStatus,
+        account_id: selectedAccountId || addMoreDebt.account_id,
+      });
+
+      if (selectedAccountId) {
+        const isLending = addMoreDebt.direction === "given";
+        const chosenMethod = accounts.find((a) => a.id === selectedAccountId);
+        addTransaction({
+          user_id: "local-user",
+          account_id: selectedAccountId,
+          category_id: null,
+          destination_account_id: null,
+          amount_paise: paise,
+          type: isLending ? "expense" : "income",
+          description: isLending
+            ? `Added to loan for ${addMoreDebt.person_name}`
+            : `Borrowed more from ${addMoreDebt.person_name}`,
+          notes: notes.trim() || undefined,
+          platform: "Debts",
+          payment_mode: accountTypeToPaymentMode(chosenMethod?.type),
+          transaction_date: new Date().toISOString(),
+        });
+      }
+    } else if (editingDebt) {
       updateDebt(editingDebt.id, {
         person_name: personName.trim(),
         amount_paise: paise,
@@ -375,6 +418,11 @@ export default function DebtsScreen() {
         </View>
 
         {/* Debt List */}
+        {filtered.length > 0 && (
+          <Text style={{ fontSize: 10, fontWeight: "700", color: theme.textFaint, textAlign: "center", marginBottom: 8 }}>
+            Tip: Swipe right to settle · Swipe left to delete
+          </Text>
+        )}
         {filtered.length === 0 ? (
           <View
             style={{
@@ -557,6 +605,25 @@ export default function DebtsScreen() {
                     </TouchableOpacity>
 
                     <TouchableOpacity
+                      onPress={() => openAddMore(debt)}
+                      style={{
+                        paddingHorizontal: 14,
+                        paddingVertical: 10,
+                        backgroundColor: "#FFC83B",
+                        borderRadius: 999,
+                        alignItems: "center",
+                        flexDirection: "row",
+                        justifyContent: "center",
+                        gap: 4,
+                      }}
+                    >
+                      <Plus size={13} color="#121214" strokeWidth={2.6} />
+                      <Text style={{ fontSize: 12, fontWeight: "800", color: "#121214" }}>
+                        Add
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
                       onPress={() => openEdit(debt)}
                       style={{
                         width: 40,
@@ -595,6 +662,25 @@ export default function DebtsScreen() {
                       Fully Settled
                     </Text>
                     <TouchableOpacity
+                      onPress={() => openAddMore(debt)}
+                      style={{
+                        paddingHorizontal: 14,
+                        paddingVertical: 10,
+                        backgroundColor: "#FFC83B",
+                        borderRadius: 999,
+                        alignItems: "center",
+                        flexDirection: "row",
+                        justifyContent: "center",
+                        gap: 4,
+                      }}
+                    >
+                      <Plus size={13} color="#121214" strokeWidth={2.6} />
+                      <Text style={{ fontSize: 12, fontWeight: "800", color: "#121214" }}>
+                        Add
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
                       onPress={() => openEdit(debt)}
                       style={{ marginLeft: "auto", marginRight: 8, padding: 6 }}
                     >
@@ -628,7 +714,7 @@ export default function DebtsScreen() {
         >
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderTopLeftRadius: 32,
               borderTopRightRadius: 32,
               padding: 24,
@@ -638,10 +724,20 @@ export default function DebtsScreen() {
           >
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
               <View>
-                <Text style={{ fontSize: 18, fontWeight: "900", color: "#121214" }}>
-                  {editingDebt ? "Edit Debt Record" : "Record a Debt"}
+                <Text style={{ fontSize: 18, fontWeight: "900", color: theme.text }}>
+                  {addMoreDebt
+                    ? `Add to ${addMoreDebt.person_name}`
+                    : editingDebt
+                    ? "Edit Debt Record"
+                    : "Record a Debt"}
                 </Text>
-                <Caption>{editingDebt ? "Update details, person or amount" : "Money lent or borrowed"}</Caption>
+                <Caption>
+                  {addMoreDebt
+                    ? `Current: ${formatCurrencyFromPaise(addMoreDebt.amount_paise)}`
+                    : editingDebt
+                    ? "Update details, person or amount"
+                    : "Money lent or borrowed"}
+                </Caption>
               </View>
               <TouchableOpacity
                 onPress={() => setAddModalVisible(false)}
@@ -657,6 +753,37 @@ export default function DebtsScreen() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 20 }}
             >
+              {/* Quick "Add to Previous" chips when creating new debt */}
+              {!editingDebt && !addMoreDebt && pendingOnly.filter((d) => d.direction === direction).length > 0 && (
+                <View style={{ marginBottom: 14 }}>
+                  <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A", textTransform: "uppercase", marginBottom: 6 }}>
+                    Or Add to Existing
+                  </Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    {pendingOnly
+                      .filter((d) => d.direction === direction)
+                      .map((existing) => (
+                        <TouchableOpacity
+                          key={existing.id}
+                          onPress={() => openAddMore(existing)}
+                          style={{
+                            paddingVertical: 7,
+                            paddingHorizontal: 12,
+                            borderRadius: 999,
+                            marginRight: 8,
+                            backgroundColor: "#FFF4D2",
+                            borderWidth: 1,
+                            borderColor: "#E8BC52",
+                          }}
+                        >
+                          <Text style={{ fontSize: 12, fontWeight: "800", color: "#121214" }}>
+                            + {existing.person_name} ({formatCurrencyFromPaise(existing.amount_paise - existing.settled_paise, { showDecimals: false })})
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                  </ScrollView>
+                </View>
+              )}
               {/* Direction toggle */}
               <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A", textTransform: "uppercase", marginBottom: 8 }}>
                 Type
@@ -782,14 +909,14 @@ export default function DebtsScreen() {
               <TouchableOpacity
                 onPress={handleAdd}
                 style={{
-                  backgroundColor: "#121214",
+                  backgroundColor: theme.primaryBtn,
                   paddingVertical: 14,
                   borderRadius: 999,
                   alignItems: "center",
                 }}
               >
-                <Text style={{ fontSize: 14, fontWeight: "800", color: "#FFFFFF" }}>
-                  {editingDebt ? "Update Record" : "Save Debt"}
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.primaryBtnText }}>
+                  {addMoreDebt ? "Add to Debt" : editingDebt ? "Update Record" : "Save Debt"}
                 </Text>
               </TouchableOpacity>
             </ScrollView>
@@ -810,7 +937,7 @@ export default function DebtsScreen() {
         >
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.card,
               borderTopLeftRadius: 32,
               borderTopRightRadius: 32,
               padding: 24,

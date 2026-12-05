@@ -759,6 +759,14 @@ export async function updateDebtDb(
   const sets: string[] = [];
   const values: (string | number | null)[] = [];
 
+  if (updates.amount_paise !== undefined) {
+    sets.push("amount_paise = ?");
+    values.push(updates.amount_paise);
+  }
+  if (updates.direction !== undefined) {
+    sets.push("direction = ?");
+    values.push(updates.direction);
+  }
   if (updates.settled_paise !== undefined) {
     sets.push("settled_paise = ?");
     values.push(updates.settled_paise);
@@ -796,6 +804,26 @@ export async function updateDebtDb(
 
 export async function deleteDebtDb(db: SQLiteDatabase, id: string): Promise<void> {
   await db.runAsync("DELETE FROM debts WHERE id = ?;", id);
+}
+
+export async function replaceExpenseCategoriesDb(
+  db: SQLiteDatabase,
+  expenseCategories: Category[]
+): Promise<void> {
+  await db.runAsync("DELETE FROM categories WHERE type = 'expense';");
+  for (const cat of expenseCategories) {
+    await db.runAsync(
+      `INSERT INTO categories (id, user_id, name, type, icon, color, is_system, created_at)
+       VALUES (?, ?, ?, 'expense', ?, ?, ?, ?);`,
+      cat.id,
+      cat.user_id ?? null,
+      cat.name,
+      cat.icon ?? "Tag",
+      cat.color ?? "#64748b",
+      cat.is_system ? 1 : 0,
+      cat.created_at
+    );
+  }
 }
 
 // ───────────────────────────── READ & WRITE: Subscriptions ─────────────────────────────

@@ -499,19 +499,19 @@ export default function AccountsScreen() {
           style={{ flex: 1 }}
         >
           <View className="flex-1 bg-black/50 justify-end">
-            <View className="bg-white rounded-t-[32px] p-6 pb-10 max-h-[90%]">
+            <View style={{ backgroundColor: theme.card, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, paddingBottom: 36, maxHeight: "90%" }}>
               <View className="flex-row items-center justify-between mb-4">
                 <View>
-                  <Text className="text-lg font-black text-[#121214]">
-                    Add New Account or Wallet
+                  <Text style={{ fontSize: 18, fontWeight: "900", color: theme.text }}>
+                    Add Payment Method
                   </Text>
-                  <Caption>Add any bank, UPI wallet, cash or investment</Caption>
+                  <Caption>Add any bank, UPI wallet, cash or card</Caption>
                 </View>
                 <TouchableOpacity
                   onPress={() => setAccountModalVisible(false)}
-                  className="w-8 h-8 rounded-full bg-[#F7F7F5] items-center justify-center"
+                  style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.cardAlt, alignItems: "center", justifyContent: "center" }}
                 >
-                  <X size={16} color="#121214" />
+                  <X size={16} color={theme.text} />
                 </TouchableOpacity>
               </View>
 
@@ -522,15 +522,15 @@ export default function AccountsScreen() {
                 bounces={false}
               >
                 <Input
-                  label="Account Name"
-                  placeholder="e.g. Salary Account, Everyday Bank, Travel Wallet"
+                  label="Method Name"
+                  placeholder="e.g. Cash, HDFC UPI, Paytm Wallet"
                   value={name}
                   onChangeText={setName}
                 />
 
                 {/* Type Selector Pills */}
-                <Text className="text-[11px] font-bold text-[#71717A] uppercase tracking-wider mb-2">
-                  Account / Asset Type
+                <Text style={{ fontSize: 11, fontWeight: "700", color: theme.textMuted, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
+                  Method Type
                 </Text>
                 <View className="flex-row flex-wrap gap-2 mb-4">
                   {[
@@ -551,16 +551,16 @@ export default function AccountsScreen() {
                           paddingHorizontal: 13,
                           borderRadius: 14,
                           alignItems: "center",
-                          backgroundColor: isSelected ? "#FFC83B" : "#F7F7F5",
+                          backgroundColor: isSelected ? "#FFC83B" : theme.cardAlt,
                           borderWidth: 1,
-                          borderColor: isSelected ? "#E8BC52" : "#EAEAE5",
+                          borderColor: isSelected ? "#E8BC52" : theme.border,
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 11,
                             fontWeight: "800",
-                            color: "#121214",
+                            color: isSelected ? "#121214" : theme.text,
                           }}
                         >
                           {t.label}
@@ -582,7 +582,7 @@ export default function AccountsScreen() {
                 <TouchableOpacity
                   onPress={handleCreateAccount}
                   style={{
-                    backgroundColor: "#121214",
+                    backgroundColor: theme.primaryBtn,
                     paddingVertical: 14,
                     borderRadius: 9999,
                     alignItems: "center",
@@ -590,8 +590,8 @@ export default function AccountsScreen() {
                     marginBottom: 12,
                   }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: "800", color: "#FFFFFF" }}>
-                    Save Account
+                  <Text style={{ fontSize: 14, fontWeight: "800", color: theme.primaryBtnText }}>
+                    Save Method
                   </Text>
                 </TouchableOpacity>
               </ScrollView>
@@ -612,19 +612,19 @@ export default function AccountsScreen() {
           style={{ flex: 1 }}
         >
           <View className="flex-1 bg-black/50 justify-end">
-            <View className="bg-white rounded-t-[32px] p-6 pb-10 max-h-[90%]">
+            <View style={{ backgroundColor: theme.card, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, paddingBottom: 36, maxHeight: "90%" }}>
               <View className="flex-row items-center justify-between mb-4">
                 <View>
-                  <Text className="text-lg font-black text-[#121214]">
-                    Edit Account
+                  <Text style={{ fontSize: 18, fontWeight: "900", color: theme.text }}>
+                    Edit Payment Method
                   </Text>
-                  <Caption>Update name, adjust balance or remove account</Caption>
+                  <Caption>Update name, adjust balance or remove</Caption>
                 </View>
                 <TouchableOpacity
                   onPress={() => setEditModalVisible(false)}
-                  className="w-8 h-8 rounded-full bg-[#F7F7F5] items-center justify-center"
+                  style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.cardAlt, alignItems: "center", justifyContent: "center" }}
                 >
-                  <X size={16} color="#121214" />
+                  <X size={16} color={theme.text} />
                 </TouchableOpacity>
               </View>
 
@@ -635,15 +635,15 @@ export default function AccountsScreen() {
                 bounces={false}
               >
                 <Input
-                  label="Account Name"
-                  placeholder="Account name"
+                  label="Method Name"
+                  placeholder="Method name"
                   value={editName}
                   onChangeText={setEditName}
                 />
 
                 {/* Type Selector Pills */}
-                <Text className="text-[11px] font-bold text-[#71717A] uppercase tracking-wider mb-2">
-                  Account Type
+                <Text style={{ fontSize: 11, fontWeight: "700", color: theme.textMuted, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 8 }}>
+                  Method Type
                 </Text>
                 <View className="flex-row flex-wrap gap-2 mb-4">
                   {[
@@ -664,16 +664,16 @@ export default function AccountsScreen() {
                           paddingHorizontal: 13,
                           borderRadius: 14,
                           alignItems: "center",
-                          backgroundColor: isSelected ? "#FFC83B" : "#F7F7F5",
+                          backgroundColor: isSelected ? "#FFC83B" : theme.cardAlt,
                           borderWidth: 1,
-                          borderColor: isSelected ? "#E8BC52" : "#EAEAE5",
+                          borderColor: isSelected ? "#E8BC52" : theme.border,
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 11,
                             fontWeight: "800",
-                            color: "#121214",
+                            color: isSelected ? "#121214" : theme.text,
                           }}
                         >
                           {t.label}
@@ -700,26 +700,26 @@ export default function AccountsScreen() {
                       paddingVertical: 14,
                       paddingHorizontal: 18,
                       borderRadius: 9999,
-                      backgroundColor: "#FEECEB",
+                      backgroundColor: theme.expenseBg,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <Trash2 size={18} color="#EF4444" />
+                    <Trash2 size={18} color={theme.expense} />
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={handleSaveEdit}
                     style={{
                       flex: 1,
-                      backgroundColor: "#121214",
+                      backgroundColor: theme.primaryBtn,
                       paddingVertical: 14,
                       borderRadius: 9999,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ fontSize: 14, fontWeight: "800", color: "#FFFFFF" }}>
+                    <Text style={{ fontSize: 14, fontWeight: "800", color: theme.primaryBtnText }}>
                       Save Changes
                     </Text>
                   </TouchableOpacity>
@@ -742,19 +742,19 @@ export default function AccountsScreen() {
           style={{ flex: 1 }}
         >
           <View className="flex-1 bg-black/50 justify-end">
-            <View className="bg-white rounded-t-[32px] p-6 pb-10 max-h-[90%]">
+            <View style={{ backgroundColor: theme.card, borderTopLeftRadius: 32, borderTopRightRadius: 32, padding: 24, paddingBottom: 36, maxHeight: "90%" }}>
               <View className="flex-row items-center justify-between mb-4">
                 <View>
-                  <Text className="text-lg font-black text-[#121214]">
+                  <Text style={{ fontSize: 18, fontWeight: "900", color: theme.text }}>
                     Cash Denomination Counter
                   </Text>
                   <Caption>Count physical Indian Rupee currency notes</Caption>
                 </View>
                 <TouchableOpacity
                   onPress={() => setCashCounterVisible(false)}
-                  className="w-8 h-8 rounded-full bg-[#F7F7F5] items-center justify-center"
+                  style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.cardAlt, alignItems: "center", justifyContent: "center" }}
                 >
-                  <X size={16} color="#121214" />
+                  <X size={16} color={theme.text} />
                 </TouchableOpacity>
               </View>
 

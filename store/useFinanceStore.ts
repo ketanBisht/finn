@@ -32,6 +32,7 @@ import {
   insertDebt,
   updateDebtDb,
   deleteDebtDb,
+  replaceExpenseCategoriesDb,
   insertSubscription,
   updateSubscriptionDb,
   deleteSubscriptionDb,
@@ -91,6 +92,8 @@ interface FinanceStoreState {
   updateSubscription: (id: string, updates: Partial<Subscription>) => void;
   deleteSubscription: (id: string) => void;
   toggleSubscriptionStatus: (id: string, status: SubscriptionStatus) => void;
+  // Categories
+  setExpenseCategories: (items: { name: string; icon?: string; color?: string }[]) => void;
   // Restore
   restoreFromBackup: (data: HydratedState) => Promise<void>;
 }
@@ -563,6 +566,49 @@ export const useFinanceStore = create<FinanceStoreState>((set, get) => ({
     if (db) {
       deleteDebtDb(db, id).catch((e) =>
         console.error("[DB] Failed to delete debt:", e)
+      );
+    }
+  },
+
+  // ───── Set User Expense Categories (always keeps "Other") ─────
+  setExpenseCategories: (items) => {
+    const state = get();
+    const db = state._db;
+    const now = new Date().toISOString();
+
+    const cleaned = items.filter(
+      (i) => i.name.trim().length > 0 && i.name.trim().toLowerCase() !== "other"
+    );
+
+    const nextExpenseCats: Category[] = [
+      ...cleaned.map((item, idx) => ({
+        id: `cat-exp-user-${Date.now()}-${idx}`,
+        user_id: "local-user",
+        name: item.name.trim(),
+        type: "expense" as const,
+        icon: item.icon ?? "Tag",
+        color: item.color ?? "#FFC83B",
+        is_system: false,
+        created_at: now,
+      })),
+      {
+        id: "cat-exp-other",
+        user_id: null,
+        name: "Other",
+        type: "expense" as const,
+        icon: "MoreHorizontal",
+        color: "#64748b",
+        is_system: true,
+        created_at: now,
+      },
+    ];
+
+    const nonExpenseCats = state.categories.filter((c) => c.type !== "expense");
+    set({ categories: [...nextExpenseCats, ...nonExpenseCats] });
+
+    if (db) {
+      replaceExpenseCategoriesDb(db, nextExpenseCats).catch((e) =>
+        console.error("[DB] Failed to save expense categories:", e)
       );
     }
   },

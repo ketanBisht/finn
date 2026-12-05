@@ -55,8 +55,8 @@ export function SwipeableRow({
       onMoveShouldSetPanResponder: (_evt, gestureState) => {
         if (disabled) return false;
         const isHorizontal =
-          Math.abs(gestureState.dx) > 10 &&
-          Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.5;
+          Math.abs(gestureState.dx) > 6 &&
+          Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.4;
         if (!isHorizontal) return false;
         if (gestureState.dx > 0 && !leftAction && currentOffset.current >= 0) {
           return false;
@@ -66,19 +66,26 @@ export function SwipeableRow({
         }
         return true;
       },
+      onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_evt, gestureState) => {
         let nextX = currentOffset.current + gestureState.dx;
-        const maxRight = leftAction ? actionWidth + 16 : 0;
-        const maxLeft = rightAction ? -(actionWidth + 16) : 0;
+        const maxRight = leftAction ? actionWidth + 24 : 0;
+        const maxLeft = rightAction ? -(actionWidth + 24) : 0;
         if (nextX > maxRight) nextX = maxRight;
         if (nextX < maxLeft) nextX = maxLeft;
         translateX.setValue(nextX);
       },
       onPanResponderRelease: (_evt, gestureState) => {
         const projected = currentOffset.current + gestureState.dx;
-        if (leftAction && projected > actionWidth * 0.45) {
+        if (leftAction && projected > actionWidth * 0.92) {
+          snapTo(0);
+          leftAction.onPress();
+        } else if (rightAction && projected < -actionWidth * 0.92) {
+          snapTo(0);
+          rightAction.onPress();
+        } else if (leftAction && projected > actionWidth * 0.4) {
           snapTo(actionWidth);
-        } else if (rightAction && projected < -actionWidth * 0.45) {
+        } else if (rightAction && projected < -actionWidth * 0.4) {
           snapTo(-actionWidth);
         } else {
           snapTo(0);

@@ -38,7 +38,10 @@ import {
   Upload,
   KeyRound,
   Moon,
+  Tag,
+  Plus,
 } from "lucide-react-native";
+import { DEFAULT_EXPENSE_CATEGORIES } from "@/constants/categories";
 import { logoutAccount, updateStoredProfile } from "@/lib/local-auth";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useThemeStore } from "@/store/useThemeStore";
@@ -88,6 +91,7 @@ export default function SettingsScreen() {
   const deletePlatform = useFinanceStore((s) => s.deletePlatform);
   const categories = useFinanceStore((s) => s.categories);
   const overallMonthlyBudgets = useFinanceStore((s) => s.overallMonthlyBudgets);
+  const setExpenseCategories = useFinanceStore((s) => s.setExpenseCategories);
   const restoreFromBackup = useFinanceStore((s) => s.restoreFromBackup);
 
   // Zero-Knowledge Backup / Restore State
@@ -96,6 +100,48 @@ export default function SettingsScreen() {
   const [backupPassword, setBackupPassword] = useState("");
   const [restorePassword, setRestorePassword] = useState("");
   const [isProcessingBackup, setIsProcessingBackup] = useState(false);
+
+  // Expense Categories Modal
+  const [categoriesModalVisible, setCategoriesModalVisible] = useState(false);
+  const [draftCategories, setDraftCategories] = useState<{ name: string; icon?: string; color?: string }[]>([]);
+  const [newCategoryName, setNewCategoryName] = useState("");
+
+  const expenseCategories = categories.filter((c) => c.type === "expense");
+
+  const openCategoriesEditor = () => {
+    setDraftCategories(
+      expenseCategories
+        .filter((c) => c.name.toLowerCase() !== "other")
+        .map((c) => ({ name: c.name, icon: c.icon, color: c.color }))
+    );
+    setNewCategoryName("");
+    setCategoriesModalVisible(true);
+  };
+
+  const toggleDraftCategory = (cat: { name: string; icon?: string; color?: string }) => {
+    setDraftCategories((prev) => {
+      const exists = prev.some((p) => p.name.toLowerCase() === cat.name.toLowerCase());
+      if (exists) {
+        return prev.filter((p) => p.name.toLowerCase() !== cat.name.toLowerCase());
+      }
+      return [...prev, cat];
+    });
+  };
+
+  const addCustomDraftCategory = () => {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed || trimmed.toLowerCase() === "other") return;
+    setDraftCategories((prev) => {
+      if (prev.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) return prev;
+      return [...prev, { name: trimmed, icon: "Tag", color: "#FFC83B" }];
+    });
+    setNewCategoryName("");
+  };
+
+  const saveCategories = () => {
+    setExpenseCategories(draftCategories);
+    setCategoriesModalVisible(false);
+  };
 
   // Custom Platforms Modal
   const [platformsModalVisible, setPlatformsModalVisible] = useState(false);
@@ -444,6 +490,44 @@ export default function SettingsScreen() {
                 </Text>
                 <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
                   {accounts.length} configured (Cash, UPI, Card, Wallet)
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={16} color={theme.textFaint} />
+          </TouchableOpacity>
+
+          {/* Expense Categories Shortcut */}
+          <TouchableOpacity
+            onPress={openCategoriesEditor}
+            activeOpacity={0.7}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingVertical: 12,
+              borderBottomWidth: 1,
+              borderBottomColor: theme.border,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 14,
+                  backgroundColor: theme.isDark ? "#2E2614" : "#FFF4D2",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Tag size={18} color="#D97706" />
+              </View>
+              <View>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text }}>
+                  Expense Categories
+                </Text>
+                <Text style={{ fontSize: 11, color: theme.textMuted, marginTop: 1 }}>
+                  {expenseCategories.length} active (includes Other)
                 </Text>
               </View>
             </View>
@@ -958,7 +1042,7 @@ export default function SettingsScreen() {
           }}
           activeOpacity={0.8}
           style={{
-            backgroundColor: "#FFFFFF",
+            backgroundColor: theme.card,
             borderRadius: 22,
             padding: 16,
             marginBottom: 24,
@@ -967,7 +1051,7 @@ export default function SettingsScreen() {
             justifyContent: "center",
             gap: 8,
             borderWidth: 1,
-            borderColor: "#FEECEB",
+            borderColor: theme.isDark ? "#5B212D" : "#FEECEB",
           }}
         >
           <LogOut size={16} color="#EF4444" />
@@ -1369,6 +1453,195 @@ export default function SettingsScreen() {
                 >
                   <Text style={{ fontSize: 14, fontWeight: "800", color: "#FFFFFF" }}>
                     {isProcessingBackup ? "Decrypting & Restoring..." : "Choose File & Restore"}
+                  </Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      {/* ── Expense Categories Editor Modal ── */}
+      <Modal
+        visible={categoriesModalVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setCategoriesModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
+        >
+          <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}>
+            <View
+              style={{
+                backgroundColor: theme.card,
+                borderTopLeftRadius: 32,
+                borderTopRightRadius: 32,
+                padding: 24,
+                paddingBottom: 36,
+                maxHeight: "88%",
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+                <View>
+                  <Text style={{ fontSize: 18, fontWeight: "900", color: theme.text }}>
+                    Expense Categories
+                  </Text>
+                  <Caption>Tap to toggle · "Other" is always kept</Caption>
+                </View>
+                <TouchableOpacity
+                  onPress={() => setCategoriesModalVisible(false)}
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 16,
+                    backgroundColor: theme.cardAlt,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <X size={16} color={theme.text} />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets={true}
+              >
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+                  {DEFAULT_EXPENSE_CATEGORIES.filter((c) => c.name.toLowerCase() !== "other").map((cat) => {
+                    const active = draftCategories.some(
+                      (d) => d.name.toLowerCase() === cat.name.toLowerCase()
+                    );
+                    return (
+                      <TouchableOpacity
+                        key={cat.name}
+                        onPress={() => toggleDraftCategory({ name: cat.name, icon: cat.icon, color: cat.color })}
+                        style={{
+                          paddingHorizontal: 14,
+                          paddingVertical: 9,
+                          borderRadius: 999,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 6,
+                          backgroundColor: active ? "#FFC83B" : theme.cardAlt,
+                          borderWidth: 1,
+                          borderColor: active ? "#E8BC52" : theme.border,
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: 7,
+                            height: 7,
+                            borderRadius: 4,
+                            backgroundColor: active ? "#121214" : cat.color,
+                          }}
+                        />
+                        <Text style={{ fontSize: 12, fontWeight: "800", color: active ? "#121214" : theme.text }}>
+                          {cat.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+
+                  {draftCategories
+                    .filter(
+                      (dc) =>
+                        !DEFAULT_EXPENSE_CATEGORIES.some(
+                          (def) => def.name.toLowerCase() === dc.name.toLowerCase()
+                        )
+                    )
+                    .map((custom) => (
+                      <TouchableOpacity
+                        key={custom.name}
+                        onPress={() => toggleDraftCategory(custom)}
+                        style={{
+                          paddingHorizontal: 14,
+                          paddingVertical: 9,
+                          borderRadius: 999,
+                          backgroundColor: "#FFC83B",
+                          borderWidth: 1,
+                          borderColor: "#E8BC52",
+                        }}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: "800", color: "#121214" }}>
+                          {custom.name} ×
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+
+                  <View
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 9,
+                      borderRadius: 999,
+                      backgroundColor: theme.cardAlt,
+                      borderWidth: 1,
+                      borderColor: theme.border,
+                    }}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: "800", color: theme.textMuted }}>
+                      Other (Always kept)
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Add Custom Category */}
+                <View
+                  style={{
+                    flexDirection: "row",
+                    gap: 8,
+                    alignItems: "center",
+                    marginBottom: 18,
+                  }}
+                >
+                  <TextInput
+                    value={newCategoryName}
+                    onChangeText={setNewCategoryName}
+                    placeholder="Add custom category (e.g. Gym, Rent)"
+                    placeholderTextColor={theme.textFaint}
+                    style={{
+                      flex: 1,
+                      backgroundColor: theme.cardAlt,
+                      borderRadius: 14,
+                      paddingHorizontal: 14,
+                      paddingVertical: 12,
+                      fontSize: 14,
+                      fontWeight: "700",
+                      color: theme.text,
+                      borderWidth: 1,
+                      borderColor: theme.border,
+                    }}
+                  />
+                  <TouchableOpacity
+                    onPress={addCustomDraftCategory}
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 14,
+                      backgroundColor: "#FFC83B",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Plus size={18} color="#121214" strokeWidth={2.8} />
+                  </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity
+                  onPress={saveCategories}
+                  style={{
+                    backgroundColor: theme.primaryBtn,
+                    paddingVertical: 14,
+                    borderRadius: 999,
+                    alignItems: "center",
+                    marginBottom: 8,
+                  }}
+                >
+                  <Text style={{ fontSize: 14, fontWeight: "900", color: theme.primaryBtnText }}>
+                    Save Categories
                   </Text>
                 </TouchableOpacity>
               </ScrollView>
