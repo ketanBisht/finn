@@ -334,14 +334,6 @@ export function PaymentMethodsSetupModal({
                           borderColor: active ? "#E8BC52" : theme.border,
                         }}
                       >
-                        <View
-                          style={{
-                            width: 7,
-                            height: 7,
-                            borderRadius: 4,
-                            backgroundColor: active ? "#121214" : cat.color,
-                          }}
-                        />
                         <Text
                           style={{
                             fontSize: 12,
@@ -399,14 +391,6 @@ export function PaymentMethodsSetupModal({
                       borderColor: theme.border,
                     }}
                   >
-                    <View
-                      style={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: 4,
-                        backgroundColor: "#64748b",
-                      }}
-                    />
                     <Text style={{ fontSize: 12, fontWeight: "800", color: theme.textMuted }}>
                       Other (Included)
                     </Text>

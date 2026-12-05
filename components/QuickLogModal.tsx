@@ -270,16 +270,6 @@ export function QuickLogModal({
                       isSelected && styles.pillGold,
                     ]}
                   >
-                    <View
-                      style={[
-                        styles.dot,
-                        {
-                          backgroundColor: isSelected
-                            ? "#121214"
-                            : cat.color || "#121214",
-                        },
-                      ]}
-                    />
                     <Text style={styles.pillText}>{cat.name}</Text>
                   </TouchableOpacity>
                 );

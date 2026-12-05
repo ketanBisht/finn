@@ -128,9 +128,16 @@ export default function DebtsScreen() {
     if (addMoreDebt) {
       const nextTotal = addMoreDebt.amount_paise + paise;
       const nextStatus = addMoreDebt.settled_paise > 0 ? "partially_settled" : "pending";
+      const newNote = notes.trim();
+      const combinedNotes = newNote
+        ? addMoreDebt.notes?.trim()
+          ? `${addMoreDebt.notes.trim()} • ${newNote}`
+          : newNote
+        : addMoreDebt.notes;
       updateDebt(addMoreDebt.id, {
         amount_paise: nextTotal,
         status: nextStatus,
+        notes: combinedNotes || undefined,
         account_id: selectedAccountId || addMoreDebt.account_id,
       });
 
@@ -496,14 +503,14 @@ export default function DebtsScreen() {
                         width: 40,
                         height: 40,
                         borderRadius: 14,
-                        backgroundColor: isGiven ? "#E6FBF2" : "#FEECEB",
+                        backgroundColor: isGiven ? theme.incomeBg : theme.expenseBg,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
                       {isGiven
-                        ? <ArrowUpRight size={18} color="#059669" />
-                        : <ArrowDownLeft size={18} color="#DC2626" />
+                        ? <ArrowUpRight size={18} color={theme.income} />
+                        : <ArrowDownLeft size={18} color={theme.expense} />
                       }
                     </View>
                     <View>
@@ -541,20 +548,20 @@ export default function DebtsScreen() {
                 {!isSettled && (
                   <View style={{ marginBottom: 10 }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 4 }}>
-                      <Text style={{ fontSize: 11, color: "#A1A1AA", fontWeight: "600" }}>
+                      <Text style={{ fontSize: 11, color: theme.textMuted, fontWeight: "600" }}>
                         {formatCurrencyFromPaise(debt.settled_paise)} settled
                       </Text>
-                      <Text style={{ fontSize: 11, fontWeight: "800", color: "#121214" }}>
+                      <Text style={{ fontSize: 11, fontWeight: "800", color: theme.text }}>
                         {formatCurrencyFromPaise(outstanding)} left
                       </Text>
                     </View>
-                    <View style={{ height: 5, backgroundColor: "#F0EFEA", borderRadius: 3, overflow: "hidden" }}>
+                    <View style={{ height: 5, backgroundColor: theme.cardAlt, borderRadius: 3, overflow: "hidden" }}>
                       <View
                         style={{
                           height: 5,
                           borderRadius: 3,
                           width: `${pct}%`,
-                          backgroundColor: isGiven ? "#10B981" : "#F59E0B",
+                          backgroundColor: isGiven ? theme.income : "#F59E0B",
                         }}
                       />
                     </View>
@@ -566,12 +573,12 @@ export default function DebtsScreen() {
                   <View style={{ flexDirection: "row", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
                     {debt.due_date && (
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                        <Clock size={11} color="#71717A" />
-                        <Text style={{ fontSize: 11, color: "#71717A" }}>Due {debt.due_date}</Text>
+                        <Clock size={11} color={theme.textMuted} />
+                        <Text style={{ fontSize: 11, color: theme.textMuted }}>Due {debt.due_date}</Text>
                       </View>
                     )}
                     {debt.notes && (
-                      <Text style={{ fontSize: 11, color: "#A1A1AA", fontStyle: "italic" }}>
+                      <Text style={{ fontSize: 11, color: theme.textMuted, fontStyle: "italic" }}>
                         "{debt.notes}"
                       </Text>
                     )}
@@ -589,7 +596,9 @@ export default function DebtsScreen() {
                       }}
                       style={{
                         flex: 1,
-                        backgroundColor: "#121214",
+                        backgroundColor: theme.isDark ? theme.cardAlt : "#121214",
+                        borderWidth: 1,
+                        borderColor: theme.border,
                         paddingVertical: 10,
                         borderRadius: 999,
                         alignItems: "center",
@@ -628,15 +637,15 @@ export default function DebtsScreen() {
                       style={{
                         width: 40,
                         height: 40,
-                        backgroundColor: "#F7F7F5",
+                        backgroundColor: theme.cardAlt,
                         borderRadius: 999,
                         alignItems: "center",
                         justifyContent: "center",
                         borderWidth: 1,
-                        borderColor: "#EAEAE5",
+                        borderColor: theme.border,
                       }}
                     >
-                      <Edit3 size={15} color="#121214" />
+                      <Edit3 size={15} color={theme.text} />
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -644,13 +653,13 @@ export default function DebtsScreen() {
                       style={{
                         width: 40,
                         height: 40,
-                        backgroundColor: "#FEECEB",
+                        backgroundColor: theme.expenseBg,
                         borderRadius: 999,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <Trash2 size={15} color="#EF4444" />
+                      <Trash2 size={15} color={theme.expense} />
                     </TouchableOpacity>
                   </View>
                 )}
@@ -741,9 +750,9 @@ export default function DebtsScreen() {
               </View>
               <TouchableOpacity
                 onPress={() => setAddModalVisible(false)}
-                style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#F7F7F5", alignItems: "center", justifyContent: "center" }}
+                style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.cardAlt, alignItems: "center", justifyContent: "center" }}
               >
-                <X size={16} color="#121214" />
+                <X size={16} color={theme.text} />
               </TouchableOpacity>
             </View>
 
@@ -756,7 +765,7 @@ export default function DebtsScreen() {
               {/* Quick "Add to Previous" chips when creating new debt */}
               {!editingDebt && !addMoreDebt && pendingOnly.filter((d) => d.direction === direction).length > 0 && (
                 <View style={{ marginBottom: 14 }}>
-                  <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A", textTransform: "uppercase", marginBottom: 6 }}>
+                  <Text style={{ fontSize: 11, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase", marginBottom: 6 }}>
                     Or Add to Existing
                   </Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -785,13 +794,13 @@ export default function DebtsScreen() {
                 </View>
               )}
               {/* Direction toggle */}
-              <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A", textTransform: "uppercase", marginBottom: 8 }}>
+              <Text style={{ fontSize: 11, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase", marginBottom: 8 }}>
                 Type
               </Text>
               <View style={{ flexDirection: "row", gap: 10, marginBottom: 16 }}>
                 {([
-                  { id: "given", label: "I Lent Money", icon: <ArrowUpRight size={14} color={direction === "given" ? "#059669" : "#71717A"} /> },
-                  { id: "taken", label: "I Borrowed", icon: <ArrowDownLeft size={14} color={direction === "taken" ? "#DC2626" : "#71717A"} /> },
+                  { id: "given", label: "I Lent Money", icon: <ArrowUpRight size={14} color={direction === "given" ? theme.income : theme.textMuted} /> },
+                  { id: "taken", label: "I Borrowed", icon: <ArrowDownLeft size={14} color={direction === "taken" ? theme.expense : theme.textMuted} /> },
                 ] as const).map((opt) => {
                   const isActive = direction === opt.id;
                   return (
@@ -807,12 +816,12 @@ export default function DebtsScreen() {
                         paddingVertical: 12,
                         borderRadius: 16,
                         backgroundColor: isActive
-                          ? opt.id === "given" ? "#E6FBF2" : "#FEECEB"
-                          : "#F7F7F5",
+                          ? opt.id === "given" ? theme.incomeBg : theme.expenseBg
+                          : theme.cardAlt,
                         borderWidth: 1.5,
                         borderColor: isActive
-                          ? opt.id === "given" ? "#10B981" : "#EF4444"
-                          : "#EAEAE5",
+                          ? opt.id === "given" ? theme.income : theme.expense
+                          : theme.border,
                       }}
                     >
                       {opt.icon}
@@ -821,8 +830,8 @@ export default function DebtsScreen() {
                           fontSize: 12,
                           fontWeight: "800",
                           color: isActive
-                            ? opt.id === "given" ? "#059669" : "#DC2626"
-                            : "#71717A",
+                            ? opt.id === "given" ? theme.income : theme.expense
+                            : theme.textMuted,
                         }}
                       >
                         {opt.label}
@@ -834,7 +843,7 @@ export default function DebtsScreen() {
 
               {/* Linked Account Selector (creates ledger transaction) */}
               <View style={{ marginBottom: 16 }}>
-                <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A", textTransform: "uppercase", marginBottom: 8 }}>
+                <Text style={{ fontSize: 11, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase", marginBottom: 8 }}>
                   {direction === "given" ? "Deduct From Account (Expense)" : "Credit To Account (Income)"}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -845,12 +854,12 @@ export default function DebtsScreen() {
                       paddingHorizontal: 14,
                       borderRadius: 999,
                       marginRight: 8,
-                      backgroundColor: !selectedAccountId ? "#121214" : "#F7F7F5",
+                      backgroundColor: !selectedAccountId ? theme.primaryBtn : theme.cardAlt,
                       borderWidth: 1,
-                      borderColor: !selectedAccountId ? "#121214" : "#EAEAE5",
+                      borderColor: !selectedAccountId ? theme.primaryBtn : theme.border,
                     }}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: "700", color: !selectedAccountId ? "#FFFFFF" : "#71717A" }}>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: !selectedAccountId ? theme.primaryBtnText : theme.textMuted }}>
                       Don't record transaction
                     </Text>
                   </TouchableOpacity>
@@ -865,12 +874,12 @@ export default function DebtsScreen() {
                           paddingHorizontal: 14,
                           borderRadius: 999,
                           marginRight: 8,
-                          backgroundColor: isSelected ? "#FFC83B" : "#F7F7F5",
+                          backgroundColor: isSelected ? "#FFC83B" : theme.cardAlt,
                           borderWidth: 1,
-                          borderColor: isSelected ? "#E8BC52" : "#EAEAE5",
+                          borderColor: isSelected ? "#E8BC52" : theme.border,
                         }}
                       >
-                        <Text style={{ fontSize: 12, fontWeight: "700", color: isSelected ? "#121214" : "#71717A" }}>
+                        <Text style={{ fontSize: 12, fontWeight: "700", color: isSelected ? "#121214" : theme.textMuted }}>
                           {acc.name}
                         </Text>
                       </TouchableOpacity>
@@ -947,16 +956,16 @@ export default function DebtsScreen() {
           >
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
               <View>
-                <Text style={{ fontSize: 18, fontWeight: "900", color: "#121214" }}>
+                <Text style={{ fontSize: 18, fontWeight: "900", color: theme.text }}>
                   Settle Debt
                 </Text>
                 <Caption>Resolve & record repayment</Caption>
               </View>
               <TouchableOpacity
                 onPress={() => setSettleModalVisible(null)}
-                style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#F7F7F5", alignItems: "center", justifyContent: "center" }}
+                style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.cardAlt, alignItems: "center", justifyContent: "center" }}
               >
-                <X size={16} color="#121214" />
+                <X size={16} color={theme.text} />
               </TouchableOpacity>
             </View>
 
@@ -971,11 +980,11 @@ export default function DebtsScreen() {
                 const outstanding = debt.amount_paise - debt.settled_paise;
                 const isLending = debt.direction === "given";
                 return (
-                  <View style={{ marginBottom: 16, padding: 14, backgroundColor: "#F7F7F5", borderRadius: 16, borderWidth: 1, borderColor: "#EAEAE5" }}>
-                    <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A", textTransform: "uppercase" }}>
+                  <View style={{ marginBottom: 16, padding: 14, backgroundColor: theme.cardAlt, borderRadius: 16, borderWidth: 1, borderColor: theme.border }}>
+                    <Text style={{ fontSize: 11, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase" }}>
                       {isLending ? "Money Lent To" : "Money Borrowed From"} {debt.person_name}
                     </Text>
-                    <Text style={{ fontSize: 20, fontWeight: "900", color: "#121214", marginTop: 4 }}>
+                    <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text, marginTop: 4 }}>
                       {formatCurrencyFromPaise(outstanding)} remaining
                     </Text>
                   </View>
@@ -992,7 +1001,7 @@ export default function DebtsScreen() {
 
               {/* Settlement Account Selector */}
               <View style={{ marginBottom: 20 }}>
-                <Text style={{ fontSize: 11, fontWeight: "800", color: "#71717A", textTransform: "uppercase", marginBottom: 8 }}>
+                <Text style={{ fontSize: 11, fontWeight: "800", color: theme.textMuted, textTransform: "uppercase", marginBottom: 8 }}>
                   Settlement Account (Record Transaction)
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -1003,12 +1012,12 @@ export default function DebtsScreen() {
                       paddingHorizontal: 14,
                       borderRadius: 999,
                       marginRight: 8,
-                      backgroundColor: !settleAccountId ? "#121214" : "#F7F7F5",
+                      backgroundColor: !settleAccountId ? theme.primaryBtn : theme.cardAlt,
                       borderWidth: 1,
-                      borderColor: !settleAccountId ? "#121214" : "#EAEAE5",
+                      borderColor: !settleAccountId ? theme.primaryBtn : theme.border,
                     }}
                   >
-                    <Text style={{ fontSize: 12, fontWeight: "700", color: !settleAccountId ? "#FFFFFF" : "#71717A" }}>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: !settleAccountId ? theme.primaryBtnText : theme.textMuted }}>
                       Don't record transaction
                     </Text>
                   </TouchableOpacity>
@@ -1023,12 +1032,12 @@ export default function DebtsScreen() {
                           paddingHorizontal: 14,
                           borderRadius: 999,
                           marginRight: 8,
-                          backgroundColor: isSelected ? "#FFC83B" : "#F7F7F5",
+                          backgroundColor: isSelected ? "#FFC83B" : theme.cardAlt,
                           borderWidth: 1,
-                          borderColor: isSelected ? "#E8BC52" : "#EAEAE5",
+                          borderColor: isSelected ? "#E8BC52" : theme.border,
                         }}
                       >
-                        <Text style={{ fontSize: 12, fontWeight: "700", color: isSelected ? "#121214" : "#71717A" }}>
+                        <Text style={{ fontSize: 12, fontWeight: "700", color: isSelected ? "#121214" : theme.textMuted }}>
                           {acc.name}
                         </Text>
                       </TouchableOpacity>
@@ -1040,14 +1049,14 @@ export default function DebtsScreen() {
               <TouchableOpacity
                 onPress={() => settleModalVisible && handleSettle(settleModalVisible)}
                 style={{
-                  backgroundColor: "#121214",
+                  backgroundColor: theme.primaryBtn,
                   paddingVertical: 14,
                   borderRadius: 999,
                   alignItems: "center",
                   marginBottom: 10,
                 }}
               >
-                <Text style={{ fontSize: 14, fontWeight: "800", color: "#FFFFFF" }}>
+                <Text style={{ fontSize: 14, fontWeight: "800", color: theme.primaryBtnText }}>
                   Confirm Settlement
                 </Text>
               </TouchableOpacity>

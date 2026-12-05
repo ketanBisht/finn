@@ -1531,14 +1531,6 @@ export default function SettingsScreen() {
                           borderColor: active ? "#E8BC52" : theme.border,
                         }}
                       >
-                        <View
-                          style={{
-                            width: 7,
-                            height: 7,
-                            borderRadius: 4,
-                            backgroundColor: active ? "#121214" : cat.color,
-                          }}
-                        />
                         <Text style={{ fontSize: 12, fontWeight: "800", color: active ? "#121214" : theme.text }}>
                           {cat.name}
                         </Text>

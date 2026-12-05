@@ -413,14 +413,6 @@ export default function NewTransactionScreen() {
                       borderColor: isSelected ? "#E8BC52" : "#EAEAE5",
                     }}
                   >
-                    <View
-                      style={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: 4,
-                        backgroundColor: isSelected ? "#121214" : cat.color || "#121214",
-                      }}
-                    />
                     <Text
                       style={{
                         fontSize: 12,
